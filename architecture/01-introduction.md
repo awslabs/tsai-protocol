@@ -84,7 +84,7 @@ The specification is in numbered sections. The section numbers and the file name
 - **Section 4: Protocol Integration** — MCP, A2A, the W3C AI Agent Protocol, HTTP, and the payments boundary.
 - **Section 5: Security and Privacy** — the trust model, threats, limitations, and requirements.
 - **Section 6: References.**
-- **Section 7: Trust Authority APIs** — enrolment, issuance, refresh, status, key repudiation, and transparency.
+- **Section 7: Trust Authority APIs** — enrolment, issuance, status, key repudiation, and transparency.
 
 The domain model behind the credential is in `02-tsai-ontology.md`. The JSON schemas and the OpenAPI are under `architecture/schemas/` and `architecture/openapi/`, and per-`vct` type metadata under `architecture/type-metadata/`.
 

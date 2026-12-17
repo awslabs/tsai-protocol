@@ -6,7 +6,7 @@ info:
   title: TSAI Trust Authority API
   version: 1.0.0
   description: |
-    Trust Authority API for issuing and refreshing TSAI credentials (SD-JWT VC).
+    Trust Authority API for issuing TSAI credentials (SD-JWT VC).
     An agent proves control of a pre-registered binding key, and the Trust
     Authority issues a short-lived ES256-signed credential carrying the stored
     agent identity and verified trust signals.
@@ -27,7 +27,7 @@ servers:
 
 tags:
   - name: credentials
-    description: Credential issuance and refresh
+    description: Credential issuance
   - name: metadata
     description: Trust Authority metadata and discovery
 
@@ -102,42 +102,6 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
-        '429':
-          $ref: '#/components/responses/RateLimitExceeded'
-        '500':
-          $ref: '#/components/responses/ServerError'
-
-  /credentials/refresh:
-    post:
-      summary: Refresh a credential
-      description: |
-        Issues a fresh credential with a new expiry, given the current credential
-        and proof of control of its active registered binding key.
-      operationId: refreshCredential
-      tags: [credentials]
-      security:
-        - operatorAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              $ref: '#/components/schemas/RefreshRequest'
-      responses:
-        '200':
-          description: Credential refreshed
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/CredentialResponse'
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '410':
-          $ref: '#/components/responses/Gone'
         '429':
           $ref: '#/components/responses/RateLimitExceeded'
         '500':
@@ -275,7 +239,7 @@ components:
       scheme: bearer
       description: >-
         The operator's authenticated session, established out of band at
-        enrolment (Section 7.2). Challenge creation, issuance, refresh,
+        enrolment (Section 7.2). Challenge creation, issuance,
         registration management, and repudiation run within it; proof of
         control then verifies a pre-registered binding key.
   schemas:
@@ -351,19 +315,6 @@ components:
             additionalProperties: false
       additionalProperties: false
 
-    RefreshRequest:
-      type: object
-      required: [currentCredential, proofOfControl]
-      properties:
-        currentCredential:
-          type: string
-          description: The current credential in SD-JWT form, ending with the required trailing ~ and carrying no key-binding JWT
-          pattern: '~$'
-          example: eyJhbGciOiJFUzI1NiIsInR5cCI6ImRjK3NkLWp3dCJ9...~
-        proofOfControl:
-          $ref: '#/components/schemas/ProofOfControl'
-      additionalProperties: false
-
     CredentialResponse:
       type: object
       required: [credential, format, issuedAt, expiresAt]
@@ -425,12 +376,9 @@ components:
             - 'https://trust-authority.example/credential/tsai/1'
         endpoints:
           type: object
-          required: [issue, refresh, challenges]
+          required: [issue, challenges]
           properties:
             issue:
-              type: string
-              format: uri
-            refresh:
               type: string
               format: uri
             challenges:
@@ -476,15 +424,6 @@ components:
           example:
             error: not_eligible
             error_description: The agent does not meet the criteria for the requested signals
-    Gone:
-      description: The current credential has expired
-      content:
-        application/json:
-          schema:
-            $ref: '#/components/schemas/Error'
-          example:
-            error: credential_expired
-            error_description: Credential expired, request new issuance
     RateLimitExceeded:
       description: Rate limit exceeded
       headers:
