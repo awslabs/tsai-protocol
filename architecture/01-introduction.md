@@ -51,7 +51,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted 
 
 **Key-binding JWT** — the JWT the holder signs with the private key matching `cnf` to bind a presentation to itself and to one Service Provider.
 
-**Block** — a decision to refuse an agent or operator: a Trust Authority stops issuing to it, or a Service Provider rejects it by `sub`. TSAI v1 publishes no list of blocks.
+**Block** — a decision to refuse an agent or operator: a Trust Authority stops issuing to it, or a Service Provider rejects it by `sub`.
 
 **DID** — a W3C Decentralised Identifier. In TSAI, used only to identify referenced third parties (a certifier or a backer) by their own `did:web`.
 
