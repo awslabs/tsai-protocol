@@ -53,7 +53,7 @@ Normative at the protocol level: the SD-JWT VC format (Section 2), the verificat
 | Forge a credential | Issuer signature verified against the key from `jwt-vc-issuer`, with `x5c` rejected and `issuer` pinned to `iss` |
 | Server-side request forgery via a fetched URL | URL validation, private-address refusal, bounded size and timeout (§3.6) |
 | Hijack DNS | HTTPS required, DNSSEC where available and where a `prv` is relied on |
-| Compromise a Trust Authority | HSM keys, several authorities, short lifetime, block, operational transparency |
+| Compromise a Trust Authority | HSM keys, several authorities, short lifetime, key repudiation, operational transparency |
 
 A network attacker cannot break HTTPS or forge a signature. A compromised agent holds valid credentials but cannot alter their contents or extend their life. A malicious Trust Authority can issue its own credentials but cannot forge another's. A malicious Service Provider sees what is presented to it but cannot reuse it, because the presentation is bound to it by `aud` and to the holder by `cnf`.
 
@@ -95,7 +95,7 @@ A presentation is bound to one Service Provider by `aud`, carries a fresh key-bi
 
 **Agent correlation.** Every credential carries a required, persistent `sub`, so the same agent is correlatable across Service Providers by design. This enables agent-level allow/deny decisions and blocks that survive key rotation; TSAI v1 chooses that property over pairwise agent unlinkability. Distinct `cnf` keys still limit key-based linkage and compromise scope but do not hide `sub`. An SP can apply its local block by `sub`.
 
-**What each party learns.** A Service Provider learns the persistent agent `sub`, operator identity, signals, and issuing Trust Authority, but not the agent's activity elsewhere from the protocol itself; cross-SP comparison of `sub` can correlate presentations. A Trust Authority learns which agents it registers and issues to and, under holder-directed issuance (ADR 015), their pattern of signal requests, but not which Service Provider an agent visits on the offline path. A status fetch reveals only that someone read a list, not which credential or Service Provider. Fetching Type Metadata or rendering resources at presentation time can likewise reveal credential use to their publishers; implementations SHOULD obtain and cache such material out of band.
+**What each party learns.** A Service Provider learns the persistent agent `sub`, operator identity, signals, and issuing Trust Authority, but not the agent's activity elsewhere from the protocol itself; cross-SP comparison of `sub` can correlate presentations. A Trust Authority learns which agents it registers and issues to and, under holder-directed issuance (ADR 015), their pattern of signal requests, but not which Service Provider an agent visits on the offline path. Fetching Type Metadata or rendering resources at presentation time can likewise reveal credential use to their publishers; implementations SHOULD obtain and cache such material out of band.
 
 **Users** are out of scope; a credential carries no user identity, and a Service Provider MUST NOT conflate agent trust with user trust.
 

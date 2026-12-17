@@ -148,8 +148,7 @@ paths:
       summary: Repudiate a binding key
       description: |
         An enrolled operator repudiates a binding key. The Trust Authority
-        refuses further issuance against it and, where compromise may affect
-        issued credentials, blocks the affected agent (Section 7.6).
+        refuses further issuance against it (Section 7.6).
       operationId: repudiateKey
       tags: [credentials]
       security:
