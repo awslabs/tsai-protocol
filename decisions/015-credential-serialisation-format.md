@@ -28,7 +28,7 @@ W3C VC and SD-JWT VC are two different credential data models from two different
 
 ### Maturity
 
-The two are at different stages, and the distinction matters. The SD-JWT mechanism is published as RFC 9901. The SD-JWT VC profile built on it is working-group draft revision 19 (`draft-ietf-oauth-sd-jwt-vc-19`), not yet an RFC. W3C VC 2.0 is a finalised W3C Recommendation. So on formal finality W3C leads, while for SD-JWT the security-critical mechanism is finalised and only the credential profile is still a late-stage draft, sitting on finalised primitives (JWT, JWS, JWK, RFC 7638 thumbprints, and RFC 9901).
+The two are at different stages, and the distinction matters. The SD-JWT mechanism is published as RFC 9901. The SD-JWT VC profile built on it is working-group draft revision 19 (`draft-ietf-oauth-sd-jwt-vc-19`), not yet an RFC. W3C VC 2.0 is a finalised W3C Recommendation. So on formal finality W3C leads, while for SD-JWT the security-critical mechanism is finalised and only the credential profile is still a late-stage draft, sitting on finalised primitives (JWT, JWS, JWK, RFC 7638 thumbprints, RFC 9901, and the Token Status List).
 
 ### Adoption
 
@@ -72,7 +72,7 @@ The credential is a W3C VC 2.0 secured as VC-JWT; the self-contained binding is 
 
 The credential is an SD-JWT VC (`draft-ietf-oauth-sd-jwt-vc-19`, on RFC 9901); the self-contained binding is the key-binding JWT, and the holder key is the `cnf` claim.
 
-**Pros.** JWT-native, so the binding is the key-binding JWT and the holder key is a JWK identified by a thumbprint, the same material Web Bot Auth uses (criteria 1 and 3). It shares one idiom with the binding and with the surrounding protocols, so the credential, the binding, the keys, and revocation are all JWT and JWK, with nothing to translate (criterion 8). Selective disclosure is available if needed (criterion 2). Revocation is not needed beyond the short expiry, since credentials are short-lived (criterion 4). Lighter than the JSON-LD model, and a flat JWT when disclosure is unused (criterion 5). The mechanism beneath it, RFC 9901, is finalised (criterion 6).
+**Pros.** JWT-native, so the binding is the key-binding JWT and the holder key is a JWK identified by a thumbprint, the same material Web Bot Auth uses (criteria 1 and 3). It shares one idiom with the binding and with the surrounding protocols, so the credential, the binding, the keys, and revocation are all JWT and JWK, with nothing to translate (criterion 8). Selective disclosure is available if needed (criterion 2). Revocation uses the IETF Token Status List, and can be omitted where short expiry suffices, since credentials are short-lived (criterion 4). Lighter than the JSON-LD model, and a flat JWT when disclosure is unused (criterion 5). The mechanism beneath it, RFC 9901, is finalised (criterion 6).
 
 **Cons.** The VC profile is a working-group draft, not yet an RFC (criterion 6). It supersedes ADR 003 and changes the data model wholesale (criterion 7). It pulls the identity model toward key-centric, issuer via `iss` and the `jwt-vc-issuer` endpoint, holder via the `cnf` JWK, which calls for a follow-on ADR on issuer identity and discovery, since ADR 006 is DID-centric.
 
@@ -95,7 +95,7 @@ The table summarises the per-criterion standing; the prose above gives the detai
 | 1 Holder-binding fit | workable, VP-JWT wrapper | strong, native KB-JWT | strong |
 | 2 Selective disclosure | needs BBS | native, retained | none |
 | 3 Key reuse | partial | strong | strong |
-| 4 Revocation | mature | optional under short expiry | bespoke |
+| 4 Revocation | mature (BitstringStatusList) | mature (Token Status List), optional under short expiry | bespoke |
 | 5 Weight and simplicity | imports JSON-LD | flat JWT without disclosure | plain JWT, smallest |
 | 6 Ecosystem and maturity | finalised Recommendation, broadest tooling | mechanism finalised (RFC 9901), profile still a draft | none beyond plain JWT |
 | 7 Continuity with ADR 003 | unchanged | supersedes it | supersedes it, furthest |
@@ -135,7 +135,7 @@ A Trust Authority does not insert decoy digests, so a verifier can surface the n
 
 ### TSAI v1 cryptographic profile
 
-TSAI v1 fixes one cryptographic suite rather than offering algorithm choice. Every protocol signature uses `ES256`, and every signing JWK uses `kty` `EC` with `crv` `P-256`. This applies to issuer-signed credentials, key-binding JWTs, proof-of-control challenges, Trust Authority operational reports, and HSM attestations. Verifiers reject every other signature algorithm, key type, and curve; there is no v1 algorithm negotiation.
+TSAI v1 fixes one cryptographic suite rather than offering algorithm choice. Every protocol signature uses `ES256`, and every signing JWK uses `kty` `EC` with `crv` `P-256`. This applies to issuer-signed credentials, key-binding JWTs, proof-of-control challenges, Status List Tokens, Trust Authority operational reports, and HSM attestations. Verifiers reject every other signature algorithm, key type, and curve; there is no v1 algorithm negotiation.
 
 SHA-256 is likewise fixed for SD-JWT disclosure digests and `sd_hash`, RFC 7638 JWK thumbprints, type-metadata integrity, and RFC 9530 request content digests. The single suite gives every implementation one signing and verification path and avoids carrying alternatives without a concrete interoperability requirement. ES256 and P-256 are `Recommended+` in the JOSE registry.
 
@@ -149,7 +149,7 @@ The residual cost is that TSAI depends on a credential profile that is not yet a
 
 - ADR 003 is superseded.
 - The self-contained binding of ADR 014 is realised as an ES256-signed SD-JWT key-binding JWT, and the holder key is the EC/P-256 `cnf` JWK. TSAI v1 uses the compact serialisation defined by RFC 9901 and does not support JWS JSON serialisation.
-- A Trust Authority refuses issuance to a repudiated key and the credential lifetime bounds the rest (ADR 018).
+- Revocation uses the IETF Token Status List, referenced by an optional `status` claim. Where a Service Provider relies on short expiry, `status` may be omitted.
 - Trust-Authority blindness is preserved. Holder-directed issuance provides coarse minimisation without revealing the destination; selective disclosure provides fine minimisation at presentation.
 - A Trust Authority does not insert decoy digests; a verifier surfaces the resulting withheld-signal count and may fail closed above its policy threshold.
 - TSAI adopts the `vct` type claim and the `application/dc+sd-jwt` media type, and publishes Type Metadata for each `vct`. Standard metadata carries path-based claim controls; the TSAI profile adds signal disclosure/display controls and binds each type to an integrity-protected JSON Schema that is authoritative for format and presence. A custom extension uses a derived `vct` rooted in immutable, versioned TSAI metadata and its base schema; the publisher defining each type retains those artefacts without in-place changes.
@@ -220,4 +220,5 @@ On the wire the presentation is `‹issuer-JWT›~‹KB-JWT›`. The issuer sign
 - [RFC 7518 — JSON Web Algorithms](https://www.rfc-editor.org/rfc/rfc7518)
 - [RFC 8725 — JSON Web Token Best Current Practices](https://www.rfc-editor.org/rfc/rfc8725)
 - [RFC 6979 — Deterministic Usage of DSA and ECDSA](https://www.rfc-editor.org/rfc/rfc6979)
+- [IETF Token Status List](https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21)
 - [W3C Verifiable Credentials Data Model 2.0](https://www.w3.org/TR/vc-data-model-2.0/)
