@@ -85,7 +85,7 @@ The decisive reason is that the tier was always a stand-in for a decision that i
 - Section 3.4 of the verification document carries this rule directly, with this ADR cited for the rationale: the freshness bound and the nonce on a risk basis.
 - The freshness bound is 90 seconds of age with 30 seconds of skew, and a `nonce` is present on every presentation; Section 2.4 and Section 3.4 are authoritative for the wire rule.
 - No tier is reintroduced.
-- Drops the agent-and-operator status list and the `status` claim. A Trust Authority only repudiates keys and refuses issuance to them, and the credential lifetime is 30 minutes, so a list could only shorten that window while adding a signing step, a publishing step, cache latency and a fetch for every Service Provider. This supersedes the earlier BitstringStatusList and Token Status List references in ADR 003, 007, 010 and 015.
+- A Trust Authority only repudiates keys and refuses issuance to them, and the credential lifetime is 30 minutes, so no published revocation data is needed: it would only shorten that window while adding a signing step, a publishing step, cache latency and a fetch for every Service Provider.
 
 ---
 

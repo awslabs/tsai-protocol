@@ -57,7 +57,7 @@ Key rotation is a management action, not an issuance side effect. The operator r
 
 An agent requests a credential when it needs one. The Trust Authority authenticates the operator, resolves the pre-registered key and agent record, confirms proof of control, checks that the matching `dct.asof` is within the domain-freshness window, populates the signals it can honestly support, and signs the credential with the stored `sub` and current `cnf`. Credentials are short-lived: `exp` is 30 minutes after `iat`. An agent refreshes before expiry, at around 80 per cent of the lifetime.
 
-The short lifetime carries most of the lifecycle. To stop an agent, the Trust Authority stops re-issuing, and the last credential it issued expires within 30 minutes. TSAI v1 defines no status list. A Service Provider can apply its local block by `sub` (Section 5.7).
+The short lifetime carries most of the lifecycle. To stop an agent, the Trust Authority stops re-issuing, and the last credential it issued expires within 30 minutes. A Service Provider can apply its local block by `sub` (Section 5.7).
 
 ---
 

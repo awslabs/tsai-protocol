@@ -218,7 +218,7 @@ Selective disclosure is optional and off by default. When used, the issuer repla
 
 ### 2.7.2 Revocation
 
-An individual short-lived credential is not revoked, and TSAI v1 defines no status list and no `status` claim. The control is key repudiation (Section 7.6): a Trust Authority refuses to issue to a repudiated key, and a credential already issued expires within its 30-minute lifetime (Section 2.7.1). A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 5.7).
+An individual short-lived credential is not revoked. The control is key repudiation (Section 7.6): a Trust Authority refuses to issue to a repudiated key, and a credential already issued expires within its 30-minute lifetime (Section 2.7.1). A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 5.7).
 
 ---
 
