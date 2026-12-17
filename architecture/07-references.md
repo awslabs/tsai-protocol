@@ -25,11 +25,6 @@ Selective Disclosure for JWTs (SD-JWT)
 IETF RFC 9901, November 2025  
 https://www.rfc-editor.org/rfc/rfc9901
 
-**[STATUS-LIST]**  
-Token Status List  
-IETF, draft-ietf-oauth-status-list-21  
-https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21
-
 **[RFC7638]**  
 JSON Web Key (JWK) Thumbprint  
 IETF RFC 7638, September 2015  

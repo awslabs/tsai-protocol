@@ -15,7 +15,7 @@ SPDX-License-Identifier: Apache-2.0
 
 A TSAI credential is an SD-JWT VC, as defined in draft-ietf-oauth-sd-jwt-vc-19. A Trust Authority issues it, binds it to the holder's key, and populates it with a flat list of trust signals. Every credential carries a minimum identity set, the identity floor (Section 2.5.3), so that it always names an accountable operator. The agent presents the credential with a key-binding JWT that proves possession of the bound key.
 
-This section specifies the serialisation, the payload claims, the holder binding, the trust-signal structure and its categories, selective disclosure, status and lifetime, party identity, the type-metadata document, and versioning. The verification algorithm, the freshness and replay rules, and the policy for when a Service Provider fetches status are specified in Section 3.
+This section specifies the serialisation, the payload claims, the holder binding, the trust-signal structure and its categories, selective disclosure, lifetime and revocation, party identity, the type-metadata document, and versioning. The verification algorithm and the freshness and replay rules are specified in Section 3.
 
 Authorization and mandate, the constraints on what an agent is permitted to do, are not trust signals and are out of scope for this document (Section 2.12). The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
 
@@ -57,7 +57,6 @@ where the disclosures are present only under selective disclosure (Section 2.6);
 | `exp` | REQUIRED | Expiry time, 30 minutes after `iat` (Section 2.7). |
 | `sub` | REQUIRED | The registered, persistent HTTPS identifier for the agent. Its hostname is a canonical lower-case ASCII DNS name in A-label form, with no trailing dot or port, and exactly matches a `dct`. The TA copies it from the authenticated agent record; it survives binding-key rotation and is not accepted from `IssueRequest`. |
 | `cnf` | REQUIRED | The holder binding key, a JWK (Section 2.4). |
-| `status` | OPTIONAL | A reference into a status list keyed to the agent or operator identity (Section 2.7). |
 | `signals` | REQUIRED | The flat list of trust signals, carrying at least the identity floor (Sections 2.5, 2.5.3). |
 | `_sd_alg` | CONDITIONAL | The disclosure digest algorithm; present only under selective disclosure (Section 2.6). |
 
@@ -124,7 +123,7 @@ For a state-changing action, the `nonce` is the Service-Provider-issued single-u
 
 The field and type codes are abbreviated (`cat`, `typ`, `prv`, `org`, `dct`, and so on) because a credential is fetched every 30 minutes and sent on every request, so wire size matters; the human-readable labels live in the type metadata (Section 2.9), and the canonical schema defines the registered categories and types.
 
-Absence of a signal is not a negative assertion. It may mean the Trust Authority did not evaluate that category, not that it evaluated it unfavourably; TSAI carries no adverse signals, and the block is the sanctioned negative path. A Service Provider MUST NOT read the absence of a signal as an adverse finding, and a Trust Authority MAY indicate which categories it assessed so a Service Provider can tell silence from a gap.
+Absence of a signal is not a negative assertion. It may mean the Trust Authority did not evaluate that category, not that it evaluated it unfavourably; TSAI carries no adverse signals, and refusing to issue is the sanctioned negative path. A Service Provider MUST NOT read the absence of a signal as an adverse finding, and a Trust Authority MAY indicate which categories it assessed so a Service Provider can tell silence from a gap.
 
 ### 2.5.1 Common fields
 
@@ -211,21 +210,15 @@ Selective disclosure is optional and off by default. When used, the issuer repla
 
 ---
 
-## 2.7 Status and Lifetime
+## 2.7 Lifetime and Revocation
 
 ### 2.7.1 Lifetime
 
 `exp` MUST be 30 minutes after `iat`. A flow that outlives the credential obtains a fresh one; the lifetime is the re-issue cadence, and presentation freshness is a separate clock (Section 2.4, Section 3).
 
-### 2.7.2 Status
+### 2.7.2 Revocation
 
-An individual short-lived credential is not revoked; the control is a block on the agent `sub` or operator (ADR 018). A Trust Authority MUST publish an agent-and-operator status list, so a Service Provider can depend on the mechanism existing. A credential normally carries a `status` claim referencing it, keyed to the persistent agent `sub` or operator identity, so that blocking one identity invalidates all of its credentials across key rotation. The Status List Token MUST be signed with ES256:
-
-```json
-"status": { "status_list": { "idx": 94567, "uri": "https://trust-authority.example/status/agents-1" } }
-```
-
-A credential MAY omit `status` to avoid the additional status-index correlator, accepting that a TA block cannot reach it within the lifetime. The required `sub` remains a stable cross-Service-Provider identifier, so omitting `status` does not provide agent unlinkability; an SP can still apply its local block by `sub` (Section 5.7). When a Service Provider fetches and how it verifies the status list are specified in Section 3.
+An individual short-lived credential is not revoked, and TSAI v1 defines no status list and no `status` claim. The control is key repudiation (Section 7.6): a Trust Authority refuses to issue to a repudiated key, and a credential already issued expires within its 30-minute lifetime (Section 2.7.1). A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 5.7).
 
 ---
 
@@ -295,7 +288,6 @@ An issued credential, flat, before presentation:
   "exp": 1781865000,
   "sub": "https://acme-corp.example/agents/shopper-v3",
   "cnf": { "jwk": { "kty": "EC", "crv": "P-256", "x": "TCAER19Zvu3OHF4j4W4vfSVoHIP1ILilDls7vCeGemc", "y": "ZxjiWWbZMQGHVWKVQ4hbSIirsVfuecCE6t4jT9F2HZQ" } },
-  "status": { "status_list": { "idx": 94567, "uri": "https://trust-authority.example/status/agents-1" } },
   "signals": [
     { "cat": "idn", "typ": "org", "val": "Acme Corporation GmbH" },
     { "cat": "idn", "typ": "jur", "val": "DE" },
@@ -328,7 +320,7 @@ Authorization and mandate — value limits, permitted operations, rate limits, a
 - Include the registered agent `sub`, copy it from the authenticated agent record, and ensure its hostname exactly matches a `dct` within the domain-freshness window (Section 2.5.3, ADR 017).
 - Include `mtd`, `mtd#integrity`, `scr`, `cnt`, `wdw`, and `asof` in every registered TSAI reputation signal, and constrain `scr` to the inclusive range 0 to 1 with higher values more favourable; derived `rep` signals follow their own integrity-pinned schema (ADR 016).
 - Not insert decoy digests and not make an `sd: never` signal, reputation among them, selectively disclosable.
-- Publish signing-key metadata at the URL produced by the `jwt-vc-issuer` well-known insertion rule and publish an agent-and-operator status list. The publisher that defines each `vct` publishes its immutable Type Metadata and JSON Schema; TSAI publishes the canonical artefacts, while a TA or community publishes the derived artefacts it defines.
+- Publish signing-key metadata at the URL produced by the `jwt-vc-issuer` well-known insertion rule. The publisher that defines each `vct` publishes its immutable Type Metadata and JSON Schema; TSAI publishes the canonical artefacts, while a TA or community publishes the derived artefacts it defines.
 - Advertise every `vct` the Trust Authority issues. For a derived TSAI type, extend and integrity-pin the parent metadata and schema, include the canonical base type in `aka_vcts`, and declare every custom signal.
 
 **Agents MUST:**

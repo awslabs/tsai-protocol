@@ -149,7 +149,7 @@ The residual cost is that TSAI depends on a credential profile that is not yet a
 
 - ADR 003 is superseded.
 - The self-contained binding of ADR 014 is realised as an ES256-signed SD-JWT key-binding JWT, and the holder key is the EC/P-256 `cnf` JWK. TSAI v1 uses the compact serialisation defined by RFC 9901 and does not support JWS JSON serialisation.
-- Revocation uses the IETF Token Status List, referenced by an optional `status` claim. Where a Service Provider relies on short expiry, `status` may be omitted.
+- Revocation uses no status list. A Trust Authority refuses issuance to a repudiated key and the credential lifetime bounds the rest (ADR 018).
 - Trust-Authority blindness is preserved. Holder-directed issuance provides coarse minimisation without revealing the destination; selective disclosure provides fine minimisation at presentation.
 - A Trust Authority does not insert decoy digests; a verifier surfaces the resulting withheld-signal count and may fail closed above its policy threshold.
 - TSAI adopts the `vct` type claim and the `application/dc+sd-jwt` media type, and publishes Type Metadata for each `vct`. Standard metadata carries path-based claim controls; the TSAI profile adds signal disclosure/display controls and binds each type to an integrity-protected JSON Schema that is authoritative for format and presence. A custom extension uses a derived `vct` rooted in immutable, versioned TSAI metadata and its base schema; the publisher defining each type retains those artefacts without in-place changes.

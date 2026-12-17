@@ -39,7 +39,7 @@ The Service Provider receives a credential, verifies it, and decides whether to 
 
 ### Trust Authority
 
-The Trust Authority is an independent organisation that evaluates operators and agents. It verifies the operator's identity, observes agent behaviour, issues credentials that bind an operator's identity to an agent's key, and, where it offers this, publishes a block against an agent or operator it no longer trusts.
+The Trust Authority is an independent organisation that evaluates operators and agents. It verifies the operator's identity, observes agent behaviour, and issues credentials that bind an operator's identity to an agent's key.
 
 ---
 
@@ -80,7 +80,7 @@ The Service Provider checks the Trust Authority's signature on the credential, t
 
 ## Verification Strength
 
-A Service Provider decides how strongly to verify from the risk of the action, not from a tier on the credential. The base path is offline and fast: it needs the Trust Authority's published key and nothing from the Trust Authority at request time. Where the risk warrants, a Service Provider can require a nonce it issues, apply a tighter freshness window to the presentation, or fetch the agent or operator status list, at the cost of a round trip. The precise rules, and how they follow from the signals and the action, are specified in the verification section (ADR 018).
+A Service Provider decides how strongly to verify from the risk of the action, not from a tier on the credential. The base path is offline and fast: it needs the Trust Authority's published key and nothing from the Trust Authority at request time. Where the risk warrants, a Service Provider can require a nonce it issues, or apply a tighter freshness window to the presentation, at the cost of a round trip. The precise rules, and how they follow from the signals and the action, are specified in the verification section (ADR 018).
 
 This replaces the earlier tiered model, where the credential carried a tier and the tier fixed the verification method. Grading is now the Service Provider's policy over the signals, which keeps the credential uniform and lets each Service Provider match rigour to its own risk.
 
@@ -92,7 +92,7 @@ This replaces the earlier tiered model, where the credential carried a tier and 
 
 **Replay is prevented per presentation.** Each presentation carries a fresh key-binding JWT addressed to one Service Provider, on a clock independent of the credential lifetime. A captured presentation is not usable elsewhere. For a state-changing action the presentation is also bound to the request and carries a single-use challenge the Service Provider issues, so it cannot be replayed or attached to a different action (ADR 014).
 
-**Short lifetime bounds exposure.** A credential lives thirty minutes, so a compromised agent loses access quickly, and a Trust Authority stops re-issuing to a misbehaving agent. Where the in-window risk justifies it, a Trust Authority publishes a block against the agent or operator, keyed to its identity, which a Service Provider checks online when its policy calls for it. An operator can repudiate an agent's binding key at the Trust Authority, which then refuses further issuance against it and, where compromise may affect issued credentials, blocks the affected agent.
+**Short lifetime bounds exposure.** A credential lives thirty minutes, so a compromised agent loses access quickly, and a Trust Authority stops re-issuing to a misbehaving agent. An operator can repudiate an agent's binding key at the Trust Authority, which then refuses further issuance against it.
 
 **Defence in depth.** Credentials give identity and signals, but a Service Provider still monitors behaviour, rate-limits, detects anomalies, and keeps a kill switch. Multiple Trust Authorities give redundancy.
 
@@ -102,7 +102,7 @@ This replaces the earlier tiered model, where the credential carried a tier and 
 
 ## Standards Base
 
-TSAI builds on SD-JWT VC (draft-ietf-oauth-sd-jwt-vc-19) for the credential, the key-binding JWT for holder binding, and the IETF Token Status List for a block. A Trust Authority is identified by an HTTPS issuer, an agent by required registered HTTPS `sub` with its current key in `cnf`, and a referenced third party by its own `did:web` (ADR 017). This keeps TSAI within the JWT and JOSE idiom shared by Web Bot Auth and OpenID4VC, and away from a second identifier scheme.
+TSAI builds on SD-JWT VC (draft-ietf-oauth-sd-jwt-vc-19) for the credential, and the key-binding JWT for holder binding. A Trust Authority is identified by an HTTPS issuer, an agent by required registered HTTPS `sub` with its current key in `cnf`, and a referenced third party by its own `did:web` (ADR 017). This keeps TSAI within the JWT and JOSE idiom shared by Web Bot Auth and OpenID4VC, and away from a second identifier scheme.
 
 ---
 
@@ -112,14 +112,14 @@ Adoption grows by the richness of the signals, not by a tier ladder.
 
 - A Trust Authority first issues identity signals, so a Service Provider can tell a verified agent from an unknown bot, verifying offline.
 - It then adds reputation, so a Service Provider can make risk-calibrated decisions, still offline.
-- It then adds compliance and assurance, which a Service Provider weighs for higher-value interactions, fetching a status list or issuing a nonce where its risk warrants.
+- It then adds compliance and assurance, which a Service Provider weighs for higher-value interactions, issuing a nonce where its risk warrants.
 - Across the ecosystem, several Trust Authorities compete on evaluation methodology, agents carry portable trust across Service Providers, and TSAI composes with MCP, A2A, and payment protocols.
 
 ---
 
 ## Performance
 
-The base path is offline verification against a cached Trust Authority key, which is fast enough for high-frequency interactions such as browsing and search. Where a Service Provider's policy adds a nonce challenge or a status fetch, that adds a network round trip, acceptable for the higher-value interactions that call for it. Latency targets belong with the verification-strength policy (ADR 018), not a tier table.
+The base path is offline verification against a cached Trust Authority key, which is fast enough for high-frequency interactions such as browsing and search. Where a Service Provider's policy adds a nonce challenge, that adds a network round trip, acceptable for the higher-value interactions that call for it. Latency targets belong with the verification-strength policy (ADR 018), not a tier table.
 
 ---
 
