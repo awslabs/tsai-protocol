@@ -9,6 +9,7 @@ SPDX-License-Identifier: Apache-2.0
 **Date:** 2026-12-17  
 **Deciders:** TSAI Working Group  
 **Relationship to ADR 007:** amends [ADR 007 — Short-Lived Credentials](./007-short-lived-credentials.md)  
+**Relationship to ADR 017:** amends [ADR 017 — Party Identity and Key Discovery](./017-party-identity-and-key-discovery.md)  
 **Relationship to ADR 018:** amends [ADR 018 — Verification Strength, Replay, and Lifetime without Tiers](./018-verification-strength-and-replay.md)
 
 ---
@@ -31,4 +32,5 @@ The Trust Authority API has no refresh endpoint. An agent that needs a credentia
 
 - `POST /credentials/refresh`, its request schema and the `refresh` entry in the metadata endpoints are removed from the OpenAPI.
 - The Trust Authority no longer lists refresh among the operations it authenticates, and the rate-limit guidance no longer names refreshes.
-- The refresh cadence in ADR 007 no longer applies; the lifetime is the re-issue cadence.
+- The credential refresh API of ADR 007 no longer applies, and the 80 per cent refresh cadence of Section 7.5 is dropped; the lifetime is the re-issue cadence.
+- ADR 018's "30-minute lifetime with refresh" becomes a 30-minute lifetime with re-issuance, and ADR 017's "issuance and refresh" becomes issuance.
