@@ -184,7 +184,7 @@ TSAI Working Group, June 2026
 `decisions/013-vp-jwt-claim-structure.md`
 
 **[TSAI-ADR-014..019]**  
-Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015 and 018).  
+Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018).  
 TSAI Working Group  
 `decisions/`
 
