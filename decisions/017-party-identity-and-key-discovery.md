@@ -88,7 +88,7 @@ Key rotation registers and proves a new key against the existing agent before is
 
 The TA supports automated DNS and HTTPS challenges. HTTPS validation follows a fixed well-known path and does not follow redirects. `dct.asof` records the last successful domain-control check and is REQUIRED.
 
-The TA MUST NOT issue outside the domain-freshness window defined in Section 2.5.3. It SHOULD use a shorter window for recently enrolled operators or agents and where evidence is limited, and MUST publish its cadence policy. Any failed revalidation stops new issuance. Confirmed loss of control blocks every affected agent immediately; an inconclusive network failure suspends issuance while the TA retries.
+The TA MUST NOT issue outside the domain-freshness window defined in Section 3.5.3. It SHOULD use a shorter window for recently enrolled operators or agents and where evidence is limited, and MUST publish its cadence policy. Any failed revalidation stops new issuance. Confirmed loss of control blocks every affected agent immediately; an inconclusive network failure suspends issuance while the TA retries.
 
 ### Other parties
 
