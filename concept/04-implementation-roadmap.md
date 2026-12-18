@@ -25,17 +25,17 @@ Stage 0 proves the core: that an SD-JWT VC carrying identity and reputation sign
 
 **Capability.** The SD-JWT VC credential format with identity and reputation signals; a Trust Authority issuance service with keys at `/.well-known/jwt-vc-issuer`; a verifier library performing the core checks (issuer signature, key-binding signature against `cnf`, `sd_hash`, and `aud`); agent-side credential handling and key-binding JWT creation; a test suite; and a draft specification and integration guide.
 
-**Establishes.** Credentials carrying identity and reputation signals are issued and verified, a Service Provider makes a decision from those signals, and a security review finds no critical flaws. Known limits at this stage: a single Trust Authority, no block, limited monitoring, and manual incident response.
+**Establishes.** Credentials carrying identity and reputation signals are issued and verified, a Service Provider makes a decision from those signals, and a security review finds no critical flaws. Known limits at this stage: a single Trust Authority, limited monitoring, and manual incident response.
 
 ---
 
 ## Stage 1: Foundation
 
-Stage 1 adds production-grade security. It adds the compliance and assurance signals, the verification-strength policy of ADR 018 (a Service-Provider nonce challenge and a tighter freshness window where the risk warrants), request binding for state-changing actions (ADR 014), the schema that requires the identity floor and Type Metadata that controls selective disclosure (ADR 015), and the agent or operator block via the Token Status List, and it lays the ground for a multi-TA ecosystem.
+Stage 1 adds production-grade security. It adds the compliance and assurance signals, the verification-strength policy of ADR 018 (a Service-Provider nonce challenge and a tighter freshness window where the risk warrants), request binding for state-changing actions (ADR 014), the schema that requires the identity floor and Type Metadata that controls selective disclosure (ADR 015), and key repudiation, and it lays the ground for a multi-TA ecosystem.
 
-**Capability.** The full four categories of signals; the verification-strength policy over the signals and the action; a JSON Schema and Type Metadata per `vct`, with the schema requiring the identity floor and signal metadata carrying `sd: never` controls; selective disclosure in issuance and presentation; request binding for state-changing actions; the block, keyed to the agent or operator identity, published by the Trust Authority and read by a Service Provider when its risk policy calls for it; a production Trust Authority with key rotation; a complete verifier library; multi-TA support on the Service Provider side; agent credential lifecycle with refresh; and logging, anomaly detection, and incident response.
+**Capability.** The full four categories of signals; the verification-strength policy over the signals and the action; a JSON Schema and Type Metadata per `vct`, with the schema requiring the identity floor and signal metadata carrying `sd: never` controls; selective disclosure in issuance and presentation; request binding for state-changing actions; key repudiation, after which the Trust Authority refuses further issuance against the key; a production Trust Authority with key rotation; a complete verifier library; multi-TA support on the Service Provider side; agent credential lifecycle with refresh; and logging, anomaly detection, and incident response.
 
-**Establishes.** The block works end to end, an external security audit is passed, and offline verification is fast enough for high-frequency interactions such as browsing and search.
+**Establishes.** Key repudiation works end to end, an external security audit is passed, and offline verification is fast enough for high-frequency interactions such as browsing and search.
 
 ---
 

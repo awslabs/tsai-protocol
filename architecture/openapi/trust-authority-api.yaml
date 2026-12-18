@@ -20,7 +20,7 @@ servers:
   - url: https://trust-authority.example
     description: >-
       The Trust Authority origin. The API endpoints (challenges, credentials,
-      status, metadata) MAY instead be mounted under a path prefix. The status
+      metadata) MAY instead be mounted under a path prefix. The status
       report and HSM attestation remain origin-rooted. Issuer metadata starts at the origin-rooted
       /.well-known/jwt-vc-issuer suffix and appends any issuer path, per the
       SD-JWT VC insertion rule (Section 2.8, Section 3.2.1).
@@ -148,8 +148,7 @@ paths:
       summary: Repudiate a binding key
       description: |
         An enrolled operator repudiates a binding key. The Trust Authority
-        refuses further issuance against it and, where compromise may affect
-        issued credentials, blocks the affected agent (Section 7.6).
+        refuses further issuance against it (Section 7.6).
       operationId: repudiateKey
       tags: [credentials]
       security:
@@ -250,27 +249,6 @@ paths:
               schema:
                 type: string
                 pattern: '^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$'
-        '500':
-          $ref: '#/components/responses/ServerError'
-
-  /status/{listId}:
-    get:
-      summary: Agent-and-operator Token Status List
-      operationId: getStatusList
-      tags: [credentials]
-      parameters:
-        - name: listId
-          in: path
-          required: true
-          schema: { type: string }
-      responses:
-        '200':
-          description: Token Status List token
-          content:
-            application/statuslist+jwt:
-              schema: { type: string }
-        '404':
-          description: Status list not found
         '500':
           $ref: '#/components/responses/ServerError'
 

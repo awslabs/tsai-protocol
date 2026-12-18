@@ -13,7 +13,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## 3.1 Overview
 
-This section specifies how a Service Provider verifies a TSAI credential presented by an agent. A presentation is an SD-JWT VC (Section 2) with a key-binding JWT appended. Verification establishes that a trusted Trust Authority issued the credential, that it carries the identity floor, that it has not expired, that the presenter holds the bound key, that the presentation is fresh and addressed to this Service Provider, and, where the risk of the action warrants, that it is bound to the request and that the agent or operator is not blocked.
+This section specifies how a Service Provider verifies a TSAI credential presented by an agent. A presentation is an SD-JWT VC (Section 2) with a key-binding JWT appended. Verification establishes that a trusted Trust Authority issued the credential, that it carries the identity floor, that it has not expired, that the presenter holds the bound key, that the presentation is fresh and addressed to this Service Provider, and, where the risk of the action warrants, that it is bound to the request.
 
 The base path is offline: it needs the Trust Authority's published signing key and cached type metadata, and nothing from the Trust Authority at request time. A policy that uses a registered reputation score also needs its cached methodology document. The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
 
@@ -45,12 +45,11 @@ Given a presentation `<issuer-signed JWT>~<disclosure 1>~...~<disclosure N>~<key
 2. Read the issuer-signed JWT header: confirm `typ` is `dc+sd-jwt` and `alg` is `ES256`, reject every other algorithm and reject `x5c`. Read `iss`, confirm it is trusted, obtain its key (Section 3.2.1), and verify the issuer signature.
 3. Resolve the credential type from cache, never by fetching on this path (Section 2.9). Verify `vct#integrity` and load the integrity-pinned JSON Schema. If `aka_vcts` is present, reject it if it contains the primary `vct`. For a derived type, require `aka_vcts` to contain the canonical TSAI `vct`; follow and integrity-check the `extends` chain to that canonical type; reject circular or unrelated chains; confirm the derived schema composes the immutable base schema; process inherited standard `claims` metadata and TSAI `tsai_signal_metadata`; and confirm that every custom signal is declared by the derived metadata and schema. If any document is absent or invalid, fail the presentation and refresh the chain out of band. Field-level schema validation occurs after disclosure processing in step 5.
 4. Check the lifetime: reject if `exp` has passed or if `iat` is in the future beyond the skew of Section 3.4.
-5. If disclosures are present, confirm `_sd_alg` is `sha-256` before use (RFC 9901 §7.1), verify each disclosure against its digest in `signals`, and reconstruct. Count the signals that remain withheld and surface the count; fail closed if it exceeds the Service Provider's policy threshold. A conforming Trust Authority does not insert decoy digests (Section 2.6), so each unmatched signal digest represents a withheld signal. Reject any presentation that selectively discloses `iss`, `nbf`, `exp`, `vct`, `vct#integrity`, `aka_vcts`, `status`, or `cnf`, or any of their subclaims, which are not disclosable under SD-JWT VC §2.2.2.3 (see also RFC 9901 §9.7), or that discloses `sub`, which TSAI marks `sd: never`, or that reveals a signal the effective `tsai_signal_metadata` marks `sd: never`. Validate the processed payload against the complete schema chain, so every disclosed registered or custom signal is checked at field level; each schema-required signal has an effective `sd: never` rule and therefore remains available for this validation. For every registered reputation signal that policy uses, load the methodology document from the out-of-band cache, verify `mtd#integrity`, validate it against the reputation-methodology schema, confirm its `id` equals `mtd`, confirm the score object declares `minimum` 0, `maximum` 1, and `direction` `higher-better`, and require `scr` to fall within that inclusive range. Key policy by `(iss, typ, mtd)`. An absent, unknown, or invalid methodology MUST NOT produce a favourable reputation result; it does not invalidate otherwise valid credential signals unless the Service Provider's policy requires that reputation.
+5. If disclosures are present, confirm `_sd_alg` is `sha-256` before use (RFC 9901 §7.1), verify each disclosure against its digest in `signals`, and reconstruct. Count the signals that remain withheld and surface the count; fail closed if it exceeds the Service Provider's policy threshold. A conforming Trust Authority does not insert decoy digests (Section 2.6), so each unmatched signal digest represents a withheld signal. Reject any presentation that selectively discloses `iss`, `nbf`, `exp`, `vct`, `vct#integrity`, `aka_vcts`, or `cnf`, or any of their subclaims, which are not disclosable under SD-JWT VC §2.2.2.3 (see also RFC 9901 §9.7), or that discloses `sub`, which TSAI marks `sd: never`, or that reveals a signal the effective `tsai_signal_metadata` marks `sd: never`. Validate the processed payload against the complete schema chain, so every disclosed registered or custom signal is checked at field level; each schema-required signal has an effective `sd: never` rule and therefore remains available for this validation. For every registered reputation signal that policy uses, load the methodology document from the out-of-band cache, verify `mtd#integrity`, validate it against the reputation-methodology schema, confirm its `id` equals `mtd`, confirm the score object declares `minimum` 0, `maximum` 1, and `direction` `higher-better`, and require `scr` to fall within that inclusive range. Key policy by `(iss, typ, mtd)`. An absent, unknown, or invalid methodology MUST NOT produce a favourable reputation result; it does not invalidate otherwise valid credential signals unless the Service Provider's policy requires that reputation.
 6. Confirm the identity floor and persistent agent identity: `org`, `jur`, `kyc`, required `sub`, and exactly one `dct`; require both hostnames to use canonical lower-case ASCII A-label form without a trailing dot, and require the `sub` hostname to equal `dct` exactly. The matching `dct` MUST carry `asof`, MUST be within the domain-freshness window of Section 2.5.3 relative to credential `iat`, and MAY be up to 30 seconds later than `iat` under the clock-skew allowance of Section 3.4.
 7. Read the key-binding JWT header, confirm `typ` is `kb+jwt` and `alg` is `ES256`, confirm the `cnf` JWK is an EC/P-256 public key, and verify the signature against it.
 8. Confirm `aud` is this Service Provider, `nonce` is present (and, when the Service Provider issued one, that it matches and has not been used), and `sd_hash` matches the presented issuer-signed JWT and forwarded disclosures per RFC 9901 §4.3.1.
 9. Apply the freshness rule of Section 3.4; for a state-changing or split-topology action, confirm both a Service-Provider-issued single-use `nonce` and `req` (Section 3.4).
-10. Where the Service Provider's policy calls for it, check status (Section 3.5).
 
 If any step fails, reject. After successful derived-schema validation, a Service Provider MAY ignore declared extension signals it does not use in policy (Section 2.5.7).
 
@@ -70,17 +69,15 @@ The mechanisms are settled by ADR 018 and ADR 014; this section is normative and
 
 ---
 
-## 3.5 Status and Block
+## 3.5 Revocation
 
-A credential MAY carry a `status` claim (Section 2.7.2). A Service Provider fetches the status list where its risk policy calls for it; the base path does not, and stays offline.
-
-When it fetches, a Service Provider MUST confirm the status-list token header has `typ` `statuslist+jwt` and `alg` `ES256`, MUST verify its signature, MUST confirm the token's `sub` exactly equals the credential's `status_list.uri`, MUST confirm the token's issuer matches the credential's `iss`, MUST reject a token older than a bounded age, and MUST fetch the status URI only after confirming it shares the origin of `iss` (the status URI is issuer-controlled and is not otherwise pinned). The fetch is subject to Section 3.6. If the status entry for the agent or operator is set, the credential MUST be rejected with the `BLOCKED` code. If the status list is unreachable, the Service Provider applies the degraded-mode rule of Section 3.7.
+A Service Provider verifies a credential without an online check. The control is key repudiation at the Trust Authority (Section 7.6), and an issued credential expires within its 30-minute lifetime (Section 2.7.1). A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 5.7).
 
 ---
 
 ## 3.6 Fetch Hardening
 
-A Service Provider fetches URLs it did not choose: issuer metadata and any JWK Set referenced by `jwks_uri`, Type Metadata, schema, and reputation-methodology documents out of band, and, where used, the status list, an HSM-attestation `reportUrl`, a `prv` `did:web`, and standard rendering resources that the implementation elects to process. Each is a server-side request-forgery vector (SD-JWT VC §7.1).
+A Service Provider fetches URLs it did not choose: issuer metadata and any JWK Set referenced by `jwks_uri`, Type Metadata, schema, and reputation-methodology documents out of band, and, where used, an HSM-attestation `reportUrl`, a `prv` `did:web`, and standard rendering resources that the implementation elects to process. Each is a server-side request-forgery vector (SD-JWT VC §7.1).
 
 Every retrieval uses HTTP `GET` over HTTPS and follows RFC 9110 semantics. A Service Provider MUST validate the URL, MUST refuse an internal destination including private, loopback, link-local, other non-global addresses identified by RFC 6890, and hosts reachable only inside its network, and MUST perform that validation after DNS resolution. TSAI v1 MUST NOT follow redirects, which is a stricter profile than the constrained redirect handling permitted by SD-JWT VC draft-19. The Service Provider MUST bound response size and time, MUST NOT process a 4xx or 5xx body as the requested resource, and MUST validate the expected media type and document format before use. Mutable HTTP responses follow RFC 9111 caching semantics; publishers SHOULD send an explicit freshness lifetime. Integrity-pinned material follows the content-addressed caching rule of Section 2.9. A Service Provider SHOULD use DNSSEC-validated resolution, and MUST do so where it resolves a `prv` `did:web` on which it relies for a material decision.
 
@@ -90,7 +87,7 @@ Every retrieval uses HTTP `GET` over HTTPS and follows RFC 9110 semantics. A Ser
 
 ### 3.7.1 Verification failure
 
-This section governs the verification outcome; the access decision on a failed verification is the Service Provider's (Section 4.4.1). The following MUST result in a verification failure, and a failed verification MUST NOT be reported as verified: an invalid or unsupported issuer or key-binding signature, an untrusted `iss`, an `x5c` header, an `alg` other than `ES256`, an unrecognised `vct`, a Type Metadata, schema, `vct#integrity`, `extends#integrity`, or `tsai_schema_uri#integrity` failure, a missing identity floor, missing or invalid `sub`, a `sub`/`dct` mismatch, stale `dct`, an expired credential, a key-binding JWT that is stale, missing, or whose `aud`, `nonce`, `sd_hash`, or required `req` does not match, a set status entry, and a malformed presentation.
+This section governs the verification outcome; the access decision on a failed verification is the Service Provider's (Section 4.4.1). The following MUST result in a verification failure, and a failed verification MUST NOT be reported as verified: an invalid or unsupported issuer or key-binding signature, an untrusted `iss`, an `x5c` header, an `alg` other than `ES256`, an unrecognised `vct`, a Type Metadata, schema, `vct#integrity`, `extends#integrity`, or `tsai_schema_uri#integrity` failure, a missing identity floor, missing or invalid `sub`, a `sub`/`dct` mismatch, stale `dct`, an expired credential, a key-binding JWT that is stale, missing, or whose `aud`, `nonce`, `sd_hash`, or required `req` does not match, and a malformed presentation.
 
 The default access posture on a failure is to reject. A Service Provider MAY instead log or annotate (Section 4.4.1); what it MUST NOT do is treat a failed verification as verified.
 
@@ -102,7 +99,6 @@ Standard error codes:
 - `BINDING_INVALID` — the key-binding signature, `aud`, `nonce`, `sd_hash`, or `req` failed.
 - `MISSING_IDENTITY` — the identity floor or persistent `sub` is absent.
 - `IDENTITY_MISMATCH` — `sub` is not anchored to a matching, fresh `dct`.
-- `BLOCKED` — the agent or operator is blocked.
 
 A Service Provider SHOULD return a structured error and MUST NOT include issuer identifiers, algorithm details, or key-discovery information in the response; it SHOULD log the detail server-side.
 
@@ -116,7 +112,7 @@ If the issuer metadata is temporarily unreachable, a Service Provider MAY contin
 
 ### 3.7.3 Verification-result caching
 
-A Service Provider MAY cache a verification result. A cached result MUST NOT be used beyond the credential's `exp`. The cache key MUST include the presented credential, so a new presentation is verified rather than assumed. A Service Provider that consults the status list MUST NOT serve a cached positive result across a status change it could have observed.
+A Service Provider MAY cache a verification result. A cached result MUST NOT be used beyond the credential's `exp`. The cache key MUST include the presented credential, so a new presentation is verified rather than assumed.
 
 ---
 
@@ -126,7 +122,6 @@ A Service Provider MAY cache a verification result. A cached result MUST NOT be 
 - Obtain the Trust Authority EC/P-256 key from `iss` and `/.well-known/jwt-vc-issuer`, confirm `issuer` equals `iss`, reject `x5c`, require `alg` `ES256`, and verify the issuer signature.
 - Confirm `alg` is `ES256`, validate the complete `vct` metadata and schema chain, confirm the identity floor and required `sub`, and verify that `sub` matches a `dct` within the domain-freshness window.
 - Verify the key-binding JWT against `cnf`; confirm `aud`, `nonce`, `sd_hash`, the freshness window (reject if `iat > now + 30` or `iat < now − 90`), and `req` where the action requires it.
-- Reject a set status entry with `BLOCKED`; require the status-list token header `typ` `statuslist+jwt`, require its `sub` to equal `status_list.uri`, verify the token, pin its URI to the `iss` origin, and harden every fetch without following redirects (Section 3.6).
 - Treat any of the above as a verification failure, never report a failed verification as verified, bound degraded-mode duration and cache lifetimes, and not leak issuer or algorithm detail in errors.
 
 **Service Providers SHOULD:**
@@ -141,6 +136,5 @@ A Service Provider MAY cache a verification result. A cached result MUST NOT be 
 
 - draft-ietf-oauth-sd-jwt-vc-19 — SD-JWT VC (§4 discovery, §7.1 fetch hardening)
 - RFC 9901 — SD-JWT (§4.3, §4.3.1, §7.1, §7.3, §9.7)
-- draft-ietf-oauth-status-list-21 — Token Status List
 - RFC 9530 — Digest Fields; RFC 7519 — JWT; RFC 7515 — JWS; RFC 7638 — JWK Thumbprint
-- ADR 018 (verification strength), ADR 016 (identity floor), ADR 014 (request binding)
+- ADR 018 (verification strength), ADR 019 (no published revocation data), ADR 016 (identity floor), ADR 014 (request binding)

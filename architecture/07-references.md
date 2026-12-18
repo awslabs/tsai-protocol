@@ -25,11 +25,6 @@ Selective Disclosure for JWTs (SD-JWT)
 IETF RFC 9901, November 2025  
 https://www.rfc-editor.org/rfc/rfc9901
 
-**[STATUS-LIST]**  
-Token Status List  
-IETF, draft-ietf-oauth-status-list-21  
-https://datatracker.ietf.org/doc/html/draft-ietf-oauth-status-list-21
-
 **[RFC7638]**  
 JSON Web Key (JWK) Thumbprint  
 IETF RFC 7638, September 2015  
@@ -188,8 +183,8 @@ ADR 013: VP-JWT Claim Structure (serialisation superseded by ADR 015; self-conta
 TSAI Working Group, June 2026  
 `decisions/013-vp-jwt-claim-structure.md`
 
-**[TSAI-ADR-014..018]**  
-Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009).  
+**[TSAI-ADR-014..019]**  
+Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018).  
 TSAI Working Group  
 `decisions/`
 
@@ -263,6 +258,7 @@ https://datatracker.ietf.org/doc/html/rfc3986
 **Version 1.0 (Draft), revised - 2026-09**
 - Moved the credential to SD-JWT VC with a key-binding JWT, replaced the T0–T3 tiers with a flat four-category signal list, normalised registered reputation scores to the range 0 to 1 and bound them to versioned integrity-pinned methodologies, and defined party identity as an HTTPS issuer, a required registered agent `sub` with rotating `cnf`, and `did:web` for referenced third parties (ADRs 014–018)
 - Updated the SD-JWT VC basis to draft-19 and aligned HTTP retrieval, caching, integrity verification, and protected-subclaim rules
+- Removed published revocation data and the credential `status` claim; revocation is key repudiation plus the 30-minute lifetime (ADR 019)
 
 ---
 

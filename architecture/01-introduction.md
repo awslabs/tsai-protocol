@@ -51,7 +51,7 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted 
 
 **Key-binding JWT** — the JWT the holder signs with the private key matching `cnf` to bind a presentation to itself and to one Service Provider.
 
-**Block** — a Trust Authority marking an agent or operator no longer trusted, keyed to its identity in a status list.
+**Block** — a decision to refuse an agent or operator: a Trust Authority stops issuing to it, or a Service Provider rejects it by `sub`.
 
 **DID** — a W3C Decentralised Identifier. In TSAI, used only to identify referenced third parties (a certifier or a backer) by their own `did:web`.
 
@@ -80,7 +80,7 @@ The specification is in numbered sections. The section numbers and the file name
 | 7 | `07-trust-authority-apis.md` |
 
 - **Section 2: Credential Format** — the SD-JWT VC structure, the four signal categories, the identity floor, type metadata, and the schema.
-- **Section 3: Verification** — the algorithm, freshness, request binding, status, and fetch hardening.
+- **Section 3: Verification** — the algorithm, freshness, request binding, revocation, and fetch hardening.
 - **Section 4: Protocol Integration** — MCP, A2A, the W3C AI Agent Protocol, HTTP, and the payments boundary.
 - **Section 5: Security and Privacy** — the trust model, threats, limitations, and requirements.
 - **Section 6: References.**
@@ -94,7 +94,6 @@ The domain model behind the credential is in `02-tsai-ontology.md`. The JSON sch
 
 - **[SD-JWT-VC]** SD-JWT-based Verifiable Credentials, draft-ietf-oauth-sd-jwt-vc-19
 - **[SD-JWT]** Selective Disclosure for JWTs (SD-JWT), RFC 9901
-- **[STATUS-LIST]** Token Status List, draft-ietf-oauth-status-list-21
 - **[RFC7519]** JSON Web Token (JWT); **[RFC7515]** JSON Web Signature (JWS); **[RFC7638]** JWK Thumbprint; **[RFC7800]** Proof-of-Possession Key Semantics (`cnf`); **[RFC7517]** JSON Web Key (JWK); **[RFC7518]** JSON Web Algorithms (ES256)
 - **[RFC2119]** and **[RFC8174]** BCP 14 requirement-level keywords; **[RFC8259]** JSON
 
