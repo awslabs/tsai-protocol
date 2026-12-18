@@ -63,7 +63,7 @@ The short lifetime carries most of the lifecycle. To stop an agent, the Trust Au
 
 ## 7.6 Key Repudiation
 
-The persistent agent identity is `sub`; binding keys can rotate or be compromised without changing it. An operator MUST be able to repudiate a registered key through the authenticated management channel. Repudiation acts on the association between an agent and its public key, not on a credential, so it belongs to the management interface alongside key registration and the v1 OpenAPI has no repudiation endpoint. On repudiation the Trust Authority MUST refuse further issuance against that key. Credentials already issued remain valid until `exp`, at most 30 minutes later. An operator that needs to replace the key registers and proves a new one against the same agent record.
+The persistent agent identity is `sub`; binding keys can rotate or be compromised without changing it. An operator MUST be able to repudiate a registered key through the authenticated management channel, and the Trust Authority MUST accept repudiation of a key only from the operator account under which it is registered. Repudiation acts on the association between an agent and its public key, not on a credential, so it belongs to the management interface alongside key registration and the v1 OpenAPI has no repudiation endpoint. On repudiation the Trust Authority MUST refuse further issuance against that key. Credentials already issued remain valid until `exp`, at most 30 minutes later. An operator that needs to replace the key registers and proves a new one against the same agent record.
 
 ---
 
