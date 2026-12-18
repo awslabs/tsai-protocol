@@ -39,5 +39,5 @@ Subsection numbers keep their suffix, so Section 2.7.1 becomes Section 3.7.1 and
 ## Consequences
 
 - Cross-references in the architecture documents, the schemas, the OpenAPI, the test vectors and the checker are updated to the new numbers. Citations of other specifications, such as RFC 9901 and SD-JWT VC, are unchanged.
-- Accepted ADRs are not rewritten. The section numbers they cite, including ADRs 009, 010, 011, 012, 013, 017 and 018, use the numbering before this decision; read them with the table above.
+- Existing ADRs are not rewritten. ADRs 017 and 018 cite the numbering before this decision, so read their section numbers with the table above. ADRs 009, 010, 011, 012 and 013 cite the structure from before the 2026-08 revision, as their own notes say, and the table does not apply to them.
 - `07-trust-authority-apis.md` is renamed to `08-trust-authority-apis.md`, and the links to it are updated.

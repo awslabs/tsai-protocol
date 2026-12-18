@@ -108,7 +108,7 @@ A Service Provider SHOULD return a structured error and MUST NOT include issuer 
 
 ### 4.7.2 Degraded mode
 
-If the issuer metadata is temporarily unreachable, a Service Provider MAY continue with a cached issuer key, and MUST indicate the degraded trust level and log it. Degraded mode MUST NOT relax any cryptographic, lifetime, identity-floor, or binding check. A Service Provider MUST bound the issuer-key cache lifetime, MUST bound the degraded-mode duration and fail closed once it is exceeded, and MUST provide an out-of-band path for emergency key rotation that does not depend on the metadata endpoint. Comparing the `lastKeyRotation` in the Trust Authority's signed report (§8.7) against the cache is a partial detection channel.
+If the issuer metadata is temporarily unreachable, a Service Provider MAY continue with a cached issuer key, and MUST indicate the degraded trust level and log it. Degraded mode MUST NOT relax any cryptographic, lifetime, identity-floor, or binding check. A Service Provider MUST bound the issuer-key cache lifetime, MUST bound the degraded-mode duration and fail closed once it is exceeded, and MUST provide an out-of-band path for emergency key rotation that does not depend on the metadata endpoint. Comparing the `lastKeyRotation` in the Trust Authority's signed report (§8.10.2) against the cache is a partial detection channel.
 
 ### 4.7.3 Verification-result caching
 
