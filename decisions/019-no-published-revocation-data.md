@@ -30,7 +30,7 @@ A Trust Authority publishes no revocation data for agents or operators, and a cr
 
 ## Consequences
 
-- The escalation in ADR 018 loses the fetch of revocation data it lists; the Service-Provider-issued `nonce` and the tighter freshness window remain.
+- The escalation in ADR 018 loses the fetch of revocation data it lists; the Service-Provider-issued `nonce` remains.
 - The revocation mechanism in ADR 015 is dropped; the short expiry carries revocation.
 - The `status` claim, the matching Trust Authority endpoint, the verification step and the `BLOCKED` error code are removed from the specification.
 - Credentials issued before a key is repudiated stay valid until `exp`, at most 30 minutes.
