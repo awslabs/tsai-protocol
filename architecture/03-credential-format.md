@@ -72,9 +72,15 @@ A TSAI credential is bound to a key the holder controls, carried in `cnf` and pr
 "cnf": { "jwk": { "kty": "EC", "crv": "P-256", "x": "TCAER19Zvu3OHF4j4W4vfSVoHIP1ILilDls7vCeGemc", "y": "ZxjiWWbZMQGHVWKVQ4hbSIirsVfuecCE6t4jT9F2HZQ" } }
 ```
 
-The `cnf` JWK MUST be either an EC P-256 key (`kty` `EC`, `crv` `P-256`, public `x` and `y`) or an Ed25519 key (`kty` `OKP`, `crv` `Ed25519`, public `x`), and MUST NOT contain private key material. The key type decides the signature algorithm, `ES256` for P-256 and `EdDSA` for Ed25519, and nothing is negotiated. An agent that uses Web Bot Auth MAY register one Ed25519 key and use it for both. At presentation the holder signs a key-binding JWT with the private key matching `cnf`:
+or, for an Ed25519 key (the public key of the RFC 8037 example):
 
-**Header:** `{ "alg": "ES256", "typ": "kb+jwt" }` for a P-256 `cnf` key, or `{ "alg": "EdDSA", "typ": "kb+jwt" }` for an Ed25519 `cnf` key.
+```json
+"cnf": { "jwk": { "kty": "OKP", "crv": "Ed25519", "x": "11qYAYKxCrfVS_7TyWQHOg7hcvPapiMlrwIaaPcHURo" } }
+```
+
+The `cnf` JWK MUST be either an EC P-256 key (`kty` `EC`, `crv` `P-256`, public `x` and `y`) or an Ed25519 key (`kty` `OKP`, `crv` `Ed25519`, public `x`), and MUST NOT contain private key material. The key type decides the signature algorithm, `ES256` for P-256 and `Ed25519` for Ed25519, and nothing is negotiated. An agent that uses Web Bot Auth MAY register one Ed25519 key and use it for both (Section 5.4). At presentation the holder signs a key-binding JWT with the private key matching `cnf`:
+
+**Header:** `{ "alg": "ES256", "typ": "kb+jwt" }` for a P-256 `cnf` key, or `{ "alg": "Ed25519", "typ": "kb+jwt" }` for an Ed25519 `cnf` key.
 
 **Payload:**
 
@@ -324,7 +330,7 @@ Authorization and mandate — value limits, permitted operations, rate limits, a
 - Advertise every `vct` the Trust Authority issues. For a derived TSAI type, extend and integrity-pin the parent metadata and schema, include the canonical base type in `aka_vcts`, and declare every custom signal.
 
 **Agents MUST:**
-- Present a credential that has not expired, with a key-binding JWT signed by the `cnf` key (`ES256` or `EdDSA`) carrying `iat`, `aud`, `nonce`, and `sd_hash`, and `req` where the action and topology require it.
+- Present a credential that has not expired, with a key-binding JWT signed by the `cnf` key (`ES256` or `Ed25519`) carrying `iat`, `aud`, `nonce`, and `sd_hash`, and `req` where the action and topology require it.
 
 **Service Providers MUST:**
 - Verify per Section 3, reject any issuer-signed `alg` other than `ES256`, reject a key-binding `alg` that does not match the `cnf` key type, reject an unrecognised `vct` or an `x5c` header, confirm `sub` matches a fresh `dct`, and, after successful derived-schema validation, MAY ignore declared extension signals not used in policy.

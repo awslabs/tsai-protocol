@@ -1,9 +1,9 @@
 {
   "$comment": "Copyright Amazon.com Inc. or its affiliates. SPDX-License-Identifier: Apache-2.0",
-  "description": "Fresh key-binding JWT signed with an Ed25519 cnf key: iat 10 seconds before the verifier's now, alg EdDSA. Passes the Section 3.4 freshness rule.",
+  "description": "Fresh key-binding JWT signed with an Ed25519 cnf key: iat 10 seconds before the verifier's now, alg Ed25519. Passes the Section 3.4 freshness rule.",
   "now": 1781863260,
   "header": {
-    "alg": "EdDSA",
+    "alg": "Ed25519",
     "typ": "kb+jwt"
   },
   "cnfKeyType": "OKP",
