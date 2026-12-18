@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ---
 
-## 7.1 Overview
+## 8.1 Overview
 
 The Trust Authority API lets an operator's agent obtain a credential and lets a Service Provider read a Trust Authority's status. The normative API is defined in OpenAPI at [`openapi/trust-authority-api.yaml`](openapi/trust-authority-api.yaml); this document gives the rationale and the obligations that surround it.
 
@@ -19,23 +19,23 @@ Beyond the API, a Trust Authority publishes signing-key metadata using the `jwt-
 
 ---
 
-## 7.2 Operator and Agent Registration
+## 8.2 Operator and Agent Registration
 
 An operator enrols with a Trust Authority out of band, through the legal-identity and domain verification that the credential's identity floor attests. Enrolment establishes an authenticated management channel and an operator account. For the normative HTTP API, `operatorAuth` is a bearer session; TSAI does not mandate how that session is established. It MUST provide strong operator identity, scoped authorisation, auditable management actions, and session binding. OAuth 2.1 is RECOMMENDED as the session-establishment mechanism but is not required. A Trust Authority SHOULD scope each session to the required agents and operations, limit its lifetime, and support immediate revocation; an operator SHOULD keep management credentials outside the agent runtime where practical.
 
-The authenticated management API for operator enrolment, agent registration, key registration, and key repudiation is TA-specific and outside the v1 protocol OpenAPI scope. TSAI standardises the resulting registration state, the preconditions for challenge creation and issuance, and the effect of repudiation (Section 7.6).
+The authenticated management API for operator enrolment, agent registration, key registration, and key repudiation is TA-specific and outside the v1 protocol OpenAPI scope. TSAI standardises the resulting registration state, the preconditions for challenge creation and issuance, and the effect of repudiation (Section 8.6).
 
 Before credential issuance, the operator registers each agent under that account. The agent record contains a required persistent HTTPS `sub`, one current verified `dct`, registered binding keys, status, reputation association, and lifecycle state. Before storage, the TA MUST convert a domain to canonical lower-case ASCII A-label form and remove any trailing dot; credentials MUST NOT carry a Unicode U-label or non-canonical hostname. The canonical `sub` hostname MUST exactly equal the registered `dct`; a subdomain is accepted only when separately verified as `dct`.
 
 The TA verifies domain control using either a TA-generated DNS TXT challenge at `_tsai-challenge.<dct>` or an HTTPS challenge at `https://<dct>/.well-known/tsai-domain-challenge/<token>`. The published TXT value or HTTPS response body is the TA challenge value. Challenges use at least 256 bits of entropy, are single-use and short-lived, and are bound to the operator account, `sub`, `dct`, and validation method. HTTPS validation follows no redirects and applies public-address, response-size, and timeout controls. The TA records the successful time as `dct.asof`.
 
-A successful domain check remains current for the domain-freshness window defined in Section 2.5.3. The TA SHOULD use a shorter period for recently enrolled operators or agents and where evidence is limited, and MUST publish its cadence policy. Any failed revalidation stops new issuance. Confirmed loss of domain control immediately blocks all registered agents anchored to that `dct`; an inconclusive network failure suspends issuance while the TA retries.
+A successful domain check remains current for the domain-freshness window defined in Section 3.5.3. The TA SHOULD use a shorter period for recently enrolled operators or agents and where evidence is limited, and MUST publish its cadence policy. Any failed revalidation stops new issuance. Confirmed loss of domain control immediately blocks all registered agents anchored to that `dct`; an inconclusive network failure suspends issuance while the TA retries.
 
 The authenticated management process also registers binding keys against the agent record. TSAI defines no DID input or resolution path and does not require a public JWKS URL. A TA may accept raw JWK, a JWKS document, a JWKS URL, or WBA directory input, but it MUST normalise an accepted key to an EC P-256 or Ed25519 public signing JWK and use its RFC 7638 thumbprint as `kid`, retaining only the members that define the public key (`kty`, `crv`, `x`, and `y` for P-256; `kty`, `crv`, and `x` for Ed25519), and MUST reject any other key type or curve. Across all operator accounts at one Trust Authority, an active `kid` maps to exactly one agent; several keys may map to the same agent. The TA MUST reject registration of a `kid` that is already active for any agent and MUST enforce that check atomically. It MUST NOT assign an active `kid` to a different agent, whether under the same operator or another. It may retain inactive registrations for audit; reassignment is permitted only after the existing registration is deactivated through the authenticated management process.
 
 ---
 
-## 7.3 Proof of Control and Key Rotation
+## 8.3 Proof of Control and Key Rotation
 
 Credential issuance is authenticated as the enrolled operator. `POST /challenges` requires `operatorAuth` and creates a single-use challenge bound to the operator session, requested `kid`, derived agent record, and expiry; it expires within five minutes. The response MUST be non-cacheable. `IssueRequest` identifies a pre-registered key by `kid`; it does not carry `sub`, raw JWK material, or a key-discovery URL. A new credential, including one requested before the current one expires, needs a new challenge.
 
@@ -45,7 +45,7 @@ Key rotation is a management action, not an issuance side effect. Rotation or re
 
 ---
 
-## 7.4 Holder-Directed Issuance and Honesty
+## 8.4 Holder-Directed Issuance and Honesty
 
 **Holder-directed issuance.** An agent MAY include a `signals` filter in the issuance request, asking for a subset of the signals above the identity floor, such as identity plus compliance only, without naming the Service Provider it will present to (ADR 015). The Trust Authority returns the requested subset and stays blind to the destination; it learns the agent's pattern of requests, which is far weaker than learning its destinations. The filter narrows only the signals above the floor: a Trust Authority MUST include the identity floor (ADR 016) regardless of the filter, and, more generally, a filter can never remove a signal the applicable credential schema requires.
 
@@ -53,45 +53,45 @@ Key rotation is a management action, not an issuance side effect. Rotation or re
 
 ---
 
-## 7.5 Credential Lifecycle
+## 8.5 Credential Lifecycle
 
 An agent requests a credential when it needs one. The Trust Authority authenticates the operator, resolves the pre-registered key and agent record, confirms proof of control, checks that the matching `dct.asof` is within the domain-freshness window, populates the signals it can honestly support, and signs the credential with the stored `sub` and current `cnf`. Credentials are short-lived: `exp` is 30 minutes after `iat`. A flow that outlives the credential requests a new one through the same challenge and issuance steps.
 
-The short lifetime carries most of the lifecycle. To stop an agent, the Trust Authority stops re-issuing, and the last credential it issued expires within 30 minutes. A Service Provider can apply its local block by `sub` (Section 5.7).
+The short lifetime carries most of the lifecycle. To stop an agent, the Trust Authority stops re-issuing, and the last credential it issued expires within 30 minutes. A Service Provider can apply its local block by `sub` (Section 6.7).
 
 ---
 
-## 7.6 Key Repudiation
+## 8.6 Key Repudiation
 
 The persistent agent identity is `sub`; binding keys can rotate or be compromised without changing it. An operator MUST be able to repudiate a registered key through the authenticated management channel, and the Trust Authority MUST accept repudiation of a key only from the operator account under which it is registered. Repudiation acts on the association between an agent and its public key, not on a credential, so it is an endpoint of the management API, alongside key registration, and the v1 protocol OpenAPI has none. On repudiation the Trust Authority MUST refuse further issuance against that key. Credentials already issued remain valid until `exp`, at most 30 minutes later. An operator that needs to replace the key registers and proves a new one against the same agent record.
 
 ---
 
-## 7.7 Security
+## 8.7 Security
 
-Every Trust Authority API uses HTTPS with TLS 1.3, since a credential is a bearer of signed claims; HSTS prevents downgrade. The general transport floor elsewhere is TLS 1.2 (Section 5); the Trust Authority APIs hold the higher bar deliberately. Signing keys are EC/P-256 keys held in a hardware security module and rotated periodically, with old keys retained to verify credentials signed before the rotation. Rate limits curb abuse; the recommended starting points are ten issuances and one hundred challenges per minute, which an authority tunes to its capacity.
+Every Trust Authority API uses HTTPS with TLS 1.3, since a credential is a bearer of signed claims; HSTS prevents downgrade. The general transport floor elsewhere is TLS 1.2 (Section 6); the Trust Authority APIs hold the higher bar deliberately. Signing keys are EC/P-256 keys held in a hardware security module and rotated periodically, with old keys retained to verify credentials signed before the rotation. Rate limits curb abuse; the recommended starting points are ten issuances and one hundred challenges per minute, which an authority tunes to its capacity.
 
 ---
 
-## 7.8 Operational Requirements
+## 8.8 Operational Requirements
 
 A Trust Authority runs critical infrastructure, targets high availability, and completes issuance within around 500 ms at p95. It MUST log issuances and authentication failures for audit, keyed to the `cnf` JWK thumbprint and the agent `sub`, with metadata only and never credential contents or keys; logs MUST be tamper-evident and retained per the applicable regulatory requirement.
 
 ---
 
-## 7.9 Normative Requirements
+## 8.9 Normative Requirements
 
-A Trust Authority MUST implement the OpenAPI specification, authenticate the operator at registration, challenge creation, issuance, and repudiation, register each agent `sub` and binding key before issuance, enforce one active agent registration per `kid` across all of its operator accounts, resolve issuance proof by registered `kid`, confirm proof of control with the algorithm of the registered key (`ES256` or `Ed25519`), and use HTTPS with TLS 1.3 and HSM-held EC/P-256 signing keys. It MUST NOT accept `sub` or raw key material from `IssueRequest`. It MUST verify that `sub` exactly matches a current `dct`, record `dct.asof`, stop issuing when it is outside the domain-freshness window, and apply the loss-of-control response in Section 7.2. It MUST issue only contents it has established (Section 7.4), include the identity floor and registered `sub` in every credential, and support key repudiation (Section 7.6). It MUST publish signing-key metadata at the URL produced by the `jwt-vc-issuer` well-known insertion rule and the compact-JWS operational report and HSM attestation (Sections 7.10 and 7.11), and MUST advertise every `vct` it issues through its metadata endpoint. A Trust Authority that defines a derived `vct` MUST publish and retain its immutable Type Metadata and integrity-protected JSON Schema; a Trust Authority using a type defined by TSAI or a community references that publisher's artefacts rather than republishing them. A Trust Authority issuing a registered reputation signal MUST publish and retain each immutable methodology document referenced by `mtd` (Section 7.10.1). It MUST disclose its data-collection, retention, and sharing practices, and SHOULD minimise data collection to operational necessity. For mutable protocol documents, it SHOULD publish an explicit freshness lifetime. It SHOULD serve protocol documents with `X-Content-Type-Options: nosniff` and a restrictive Content Security Policy such as `default-src 'none'`.
+A Trust Authority MUST implement the OpenAPI specification, authenticate the operator at registration, challenge creation, issuance, and repudiation, register each agent `sub` and binding key before issuance, enforce one active agent registration per `kid` across all of its operator accounts, resolve issuance proof by registered `kid`, confirm proof of control with the algorithm of the registered key (`ES256` or `Ed25519`), and use HTTPS with TLS 1.3 and HSM-held EC/P-256 signing keys. It MUST NOT accept `sub` or raw key material from `IssueRequest`. It MUST verify that `sub` exactly matches a current `dct`, record `dct.asof`, stop issuing when it is outside the domain-freshness window, and apply the loss-of-control response in Section 8.2. It MUST issue only contents it has established (Section 8.4), include the identity floor and registered `sub` in every credential, and support key repudiation (Section 8.6). It MUST publish signing-key metadata at the URL produced by the `jwt-vc-issuer` well-known insertion rule and the compact-JWS operational report and HSM attestation (Sections 8.10 and 8.11), and MUST advertise every `vct` it issues through its metadata endpoint. A Trust Authority that defines a derived `vct` MUST publish and retain its immutable Type Metadata and integrity-protected JSON Schema; a Trust Authority using a type defined by TSAI or a community references that publisher's artefacts rather than republishing them. A Trust Authority issuing a registered reputation signal MUST publish and retain each immutable methodology document referenced by `mtd` (Section 8.10.1). It MUST disclose its data-collection, retention, and sharing practices, and SHOULD minimise data collection to operational necessity. For mutable protocol documents, it SHOULD publish an explicit freshness lifetime. It SHOULD serve protocol documents with `X-Content-Type-Options: nosniff` and a restrictive Content Security Policy such as `default-src 'none'`.
 
 ---
 
-## 7.10 Operational Transparency
+## 8.10 Operational Transparency
 
-### 7.10.1 Published criteria and data practices
+### 8.10.1 Published criteria and data practices
 
 A Trust Authority MUST publish every methodology referenced by a registered reputation signal at its versioned HTTPS `mtd` as `application/json`. The document MUST conform to the TSAI reputation-methodology schema, declare the normalised score profile (`minimum` 0, `maximum` 1, and `direction` `higher-better`), and define the score semantics, calculation, eligible evidence, outcome classification, minimum history, and treatment of insufficient history. The bytes identified by a given `mtd` are immutable; a material change requires a new identifier. The Trust Authority MUST disclose its data-collection, retention, and sharing practices.
 
-### 7.10.2 Status report
+### 8.10.2 Status report
 
 A Trust Authority MUST serve a compact JWS at `/.well-known/tsai-ta-status` over HTTPS with content type `application/jwt`, giving aggregate metrics without exposing individual credentials. The protected header is:
 
@@ -115,7 +115,7 @@ The decoded payload conforms to [`schemas/tsai-ta-status.schema.json`](schemas/t
 }
 ```
 
-The HSM attestation in Section 7.11 uses the same envelope with its own `typ` and payload schema. For both documents, the signer serialises the protected header and payload as UTF-8 JSON, base64url-encodes each without padding, and signs the RFC 7515 JWS Signing Input `BASE64URL(header) || "." || BASE64URL(payload)` with ES256. The compact signature is the base64url encoding of the 64-octet `R || S` value required by JWA. No JSON canonicalisation is required because the signature covers the exact encoded payload bytes.
+The HSM attestation in Section 8.11 uses the same envelope with its own `typ` and payload schema. For both documents, the signer serialises the protected header and payload as UTF-8 JSON, base64url-encodes each without padding, and signs the RFC 7515 JWS Signing Input `BASE64URL(header) || "." || BASE64URL(payload)` with ES256. The compact signature is the base64url encoding of the 64-octet `R || S` value required by JWA. No JSON canonicalisation is required because the signature covers the exact encoded payload bytes.
 
 A verifier MUST require three compact-JWS segments, `alg` `ES256`, the expected `typ`, and a `kid` selecting the current TA signing key from `jwt-vc-issuer`. It MUST validate the decoded payload against the applicable schema, confirm `iss` is the trusted TA issuer, verify the signature, reject `iat` in the future beyond allowed clock skew, and reject at or after `exp`. TSAI encodes `iat` and `exp` as whole-second integer NumericDates.
 
@@ -123,7 +123,7 @@ The report MUST be reissued at least every 24 hours and `exp` MUST be no more th
 
 ---
 
-## 7.11 HSM Attestation
+## 8.11 HSM Attestation
 
 HSM key storage is required but the protocol cannot check it directly, so a Trust Authority MUST publish evidence at `/.well-known/tsai-ta-hsm-attestation` over HTTPS as compact JWS with content type `application/jwt`. This is an assurance a Service Provider MAY weigh; it is not gated to a tier.
 
@@ -150,16 +150,16 @@ The decoded payload conforms to [`schemas/tsai-ta-hsm-attestation.schema.json`](
 }
 ```
 
-`exp` is the sole acceptance deadline and MUST NOT exceed the validity period of the supporting evidence. For `self-attestation`, which has no external evidence period, `exp` MUST NOT exceed `iat` plus 30 days. `nextAuditDate` is not carried. For `independent-audit`, `reportDigest` binds the attestation to the exact audit-report bytes. Public report access is permitted but not required because independent audit reports may have distribution restrictions or contain security-sensitive control details. An independent-audit attestation MAY include `reportUrl`, an HTTPS location where the report can be requested. Its presence does not imply public or unauthenticated access. A Service Provider that retrieves it applies the fetch hardening in Section 3.6 and verifies the returned bytes against `reportDigest`.
+`exp` is the sole acceptance deadline and MUST NOT exceed the validity period of the supporting evidence. For `self-attestation`, which has no external evidence period, `exp` MUST NOT exceed `iat` plus 30 days. `nextAuditDate` is not carried. For `independent-audit`, `reportDigest` binds the attestation to the exact audit-report bytes. Public report access is permitted but not required because independent audit reports may have distribution restrictions or contain security-sensitive control details. An independent-audit attestation MAY include `reportUrl`, an HTTPS location where the report can be requested. Its presence does not imply public or unauthenticated access. A Service Provider that retrieves it applies the fetch hardening in Section 4.6 and verifies the returned bytes against `reportDigest`.
 
-Assurance levels are `independent-audit` (a third party verified HSM use, the strongest), `vendor-attestation` (the HSM vendor confirms residency), and `self-attestation` (the weakest, transitional only). The JWS MUST use the normal current TA credential-signing key. A Service Provider verifies it under the common procedure in Section 7.10.2 and MAY check the supporting report obtained through a separate channel. The attestation proves HSM use at audit time, not continuously; the short credential lifetime and operational report provide complementary operational signals.
+Assurance levels are `independent-audit` (a third party verified HSM use, the strongest), `vendor-attestation` (the HSM vendor confirms residency), and `self-attestation` (the weakest, transitional only). The JWS MUST use the normal current TA credential-signing key. A Service Provider verifies it under the common procedure in Section 8.10.2 and MAY check the supporting report obtained through a separate channel. The attestation proves HSM use at audit time, not continuously; the short credential lifetime and operational report provide complementary operational signals.
 
 ---
 
 ## References
 
 - OpenAPI Specification: [`openapi/trust-authority-api.yaml`](openapi/trust-authority-api.yaml)
-- TSAI Credential Format (Section 2), TSAI Verification (Section 3)
+- TSAI Credential Format (Section 3), TSAI Verification (Section 4)
 - ADR 011 (transparency), ADR 019 (no published revocation data), ADR 020 (no credential refresh endpoint), ADR 021 (Ed25519 agent binding keys), ADR 022 (key repudiation in the management API), ADR 015 (holder-directed issuance and Type Metadata), ADR 016 (identity floor and reputation)
 - draft-ietf-oauth-sd-jwt-vc-19
 - RFC 7515 (JWS), RFC 7518 (ES256), RFC 8037 and RFC 9864 (Ed25519), RFC 7519 (JWT), RFC 7638 (JWK Thumbprint), RFC 8615 (Well-Known URIs)

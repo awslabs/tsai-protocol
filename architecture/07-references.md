@@ -11,7 +11,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ---
 
-## 6.1 Normative References
+## 7.1 Normative References
 
 The following documents are required for conformance to this specification. Implementations MUST follow these standards.
 
@@ -122,11 +122,11 @@ https://www.rfc-editor.org/rfc/rfc9111
 
 ---
 
-## 6.2 Informative References
+## 7.2 Informative References
 
 The following documents provide helpful context but are not required for conformance.
 
-### 6.2.1 TSAI Documents
+### 7.2.1 TSAI Documents
 
 **[TSAI-CONCEPT]**  
 TSAI High-Level Concept  
@@ -198,12 +198,12 @@ ADR 013: VP-JWT Claim Structure (serialisation superseded by ADR 015; self-conta
 TSAI Working Group, June 2026  
 `decisions/013-vp-jwt-claim-structure.md`
 
-**[TSAI-ADR-014..022]**  
-Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018), Ed25519 Agent Binding Keys (ADR 021, amends 014, 015 and 017), Key Repudiation in the Management API (ADR 022).  
+**[TSAI-ADR-014..023]**  
+Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018), Ed25519 Agent Binding Keys (ADR 021, amends 014, 015 and 017), Key Repudiation in the Management API (ADR 022), Section Numbering Follows File Order (ADR 023).  
 TSAI Working Group  
 `decisions/`
 
-### 6.2.2 Protocol Specifications
+### 7.2.2 Protocol Specifications
 
 **[MCP]**  
 Model Context Protocol Specification  
@@ -224,7 +224,7 @@ ERC-8004: Trustless Agents
 Ethereum Improvement Proposal  
 https://eips.ethereum.org/EIPS/eip-8004
 
-### 6.2.3 Security Standards
+### 7.2.3 Security Standards
 
 **[NIST-SP-800-57]**  
 NIST Special Publication 800-57: Recommendation for Key Management  
@@ -241,7 +241,7 @@ Well-Known Uniform Resource Identifiers (URIs)
 IETF RFC 8615, May 2019  
 https://datatracker.ietf.org/doc/html/rfc8615
 
-### 6.2.4 Standards and Formats
+### 7.2.4 Standards and Formats
 
 **[ISO-3166-1]**  
 ISO 3166-1: Codes for the representation of names of countries and their subdivisions  
@@ -265,7 +265,7 @@ https://datatracker.ietf.org/doc/html/rfc3986
 
 ---
 
-## 6.3 Document History
+## 7.3 Document History
 
 **Version 1.0 (Draft) - January 2026**
 - Initial architecture specification
@@ -277,10 +277,11 @@ https://datatracker.ietf.org/doc/html/rfc3986
 - Removed the credential refresh endpoint; a new credential uses the same challenge and issuance steps as first issuance (ADR 020)
 - Added Ed25519 as a second agent binding key type beside P-256 (`ES256`), so one agent key can serve TSAI and Web Bot Auth; Trust Authority signatures stay `ES256` (ADR 021)
 - Moved key repudiation out of the protocol OpenAPI; it is an endpoint of the management API, which is outside the v1 protocol OpenAPI scope (ADR 022)
+- Numbered the sections to follow the file order: the domain model is section 2, the credential format section 3, and the Trust Authority APIs section 8, with section references updated (ADR 023)
 
 ---
 
-## 6.4 Acknowledgments
+## 7.4 Acknowledgments
 
 This specification was developed by the TSAI Working Group, comprising European software vendors under AWS EMEA ISV team leadership.
 
@@ -295,7 +296,7 @@ This specification was developed by the TSAI Working Group, comprising European 
 
 ---
 
-## 6.5 Copyright and License
+## 7.5 Copyright and License
 
 Copyright Amazon.com Inc. or its affiliates. This specification and all repository content are licensed solely under the Apache License 2.0; see [LICENSE](../LICENSE).
 
