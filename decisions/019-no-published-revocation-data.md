@@ -18,13 +18,13 @@ SPDX-License-Identifier: Apache-2.0
 
 The published revocation data came from the original per-credential revocation design (BitstringStatusList). The August 2026 revision replaced that design with blocks on the agent, but kept a published list to carry them.
 
-TSAI v1 revokes by repudiating keys rather than individual credentials, and the credential lifetime is 30 minutes (Section 2.7.1). A Trust Authority already refuses to issue to a repudiated key, so published revocation data would only shorten that window. It would also add a signing step, a publishing step and cache latency, and every Service Provider would fetch it as an extra check, which adds CDN traffic and cost.
+TSAI v1 revokes by repudiating keys rather than individual credentials, and the credential lifetime is 30 minutes (Section 3.7.1). A Trust Authority already refuses to issue to a repudiated key, so published revocation data would only shorten that window. It would also add a signing step, a publishing step and cache latency, and every Service Provider would fetch it as an extra check, which adds CDN traffic and cost.
 
 ---
 
 ## Decision
 
-A Trust Authority publishes no revocation data for agents or operators, and a credential carries no `status` claim. The control is key repudiation (Section 7.6) together with the 30-minute lifetime. A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 5.7).
+A Trust Authority publishes no revocation data for agents or operators, and a credential carries no `status` claim. The control is key repudiation (Section 8.6) together with the 30-minute lifetime. A Service Provider that needs to stop an agent sooner applies its local block by `sub` (Section 6.7).
 
 ---
 

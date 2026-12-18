@@ -25,11 +25,11 @@ TSAI defines the credential format (SD-JWT VC), the meaning of the signals, the 
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted as described in BCP 14 (RFC 2119 and RFC 8174) when, and only when, they appear in all capitals.
 
-**A conforming Trust Authority** MUST issue credentials conforming to Section 2, implement the APIs of Section 7, and comply with Section 5.
+**A conforming Trust Authority** MUST issue credentials conforming to Section 3, implement the APIs of Section 8, and comply with Section 6.
 
-**A conforming agent** MUST present credentials that verify under Section 3, prove possession of the bound key, and comply with Section 5.
+**A conforming agent** MUST present credentials that verify under Section 4, prove possession of the bound key, and comply with Section 6.
 
-**A conforming Service Provider** MUST verify credentials per Section 3 and comply with Section 5. It MAY choose which Trust Authorities to trust and how to weigh the signals; both are its own policy.
+**A conforming Service Provider** MUST verify credentials per Section 4 and comply with Section 6. It MAY choose which Trust Authorities to trust and how to weigh the signals; both are its own policy.
 
 ---
 
@@ -55,9 +55,9 @@ The key words MUST, MUST NOT, SHOULD, SHOULD NOT, and MAY are to be interpreted 
 
 **DID** — a W3C Decentralised Identifier. In TSAI, used only to identify referenced third parties (a certifier or a backer) by their own `did:web`.
 
-**Type metadata** — the per-`vct` document carrying standard path-based claim controls plus TSAI signal disclosure/display controls. The TSAI profile binds each type to an integrity-protected JSON Schema that is authoritative for format and presence (Section 2.9).
+**Type metadata** — the per-`vct` document carrying standard path-based claim controls plus TSAI signal disclosure/display controls. The TSAI profile binds each type to an integrity-protected JSON Schema that is authoritative for format and presence (Section 3.9).
 
-**Request binding** — an optional `req` digest in the key-binding JWT that binds a presentation to the request it accompanies (Section 3.4).
+**Request binding** — an optional `req` digest in the key-binding JWT that binds a presentation to the request it accompanies (Section 4.4).
 
 ### Conventions
 
@@ -67,26 +67,28 @@ TSAI actor names — Trust Authority, Operator, Agent, User, Service Provider �
 
 ## 1.4 Document Structure
 
-The specification is in numbered sections. The section numbers and the file names do not currently coincide; the mapping is:
+The specification is in numbered sections, and each section number equals the numeric prefix of its file name:
 
 | Section | Document |
 |---|---|
 | 1 | `01-introduction.md` |
-| 2 | `03-credential-format.md` |
-| 3 | `04-verification.md` |
-| 4 | `05-protocol-integration.md` |
-| 5 | `06-security-privacy.md` |
-| 6 | `07-references.md` |
-| 7 | `07-trust-authority-apis.md` |
+| 2 | `02-tsai-ontology.md` |
+| 3 | `03-credential-format.md` |
+| 4 | `04-verification.md` |
+| 5 | `05-protocol-integration.md` |
+| 6 | `06-security-privacy.md` |
+| 7 | `07-references.md` |
+| 8 | `08-trust-authority-apis.md` |
 
-- **Section 2: Credential Format** — the SD-JWT VC structure, the four signal categories, the identity floor, type metadata, and the schema.
-- **Section 3: Verification** — the algorithm, freshness, request binding, revocation, and fetch hardening.
-- **Section 4: Protocol Integration** — MCP, A2A, the W3C AI Agent Protocol, HTTP, and the payments boundary.
-- **Section 5: Security and Privacy** — the trust model, threats, limitations, and requirements.
-- **Section 6: References.**
-- **Section 7: Trust Authority APIs** — enrolment, issuance, status, key repudiation, and transparency.
+- **Section 2: Domain Model** — the operator, the agent, how signals attach to each, and the design rationale.
+- **Section 3: Credential Format** — the SD-JWT VC structure, the four signal categories, the identity floor, type metadata, and the schema.
+- **Section 4: Verification** — the algorithm, freshness, request binding, revocation, and fetch hardening.
+- **Section 5: Protocol Integration** — MCP, A2A, the W3C AI Agent Protocol, HTTP, and the payments boundary.
+- **Section 6: Security and Privacy** — the trust model, threats, limitations, and requirements.
+- **Section 7: References.**
+- **Section 8: Trust Authority APIs** — enrolment, issuance, status, key repudiation, and transparency.
 
-The domain model behind the credential is in `02-tsai-ontology.md`. The JSON schemas and the OpenAPI are under `architecture/schemas/` and `architecture/openapi/`, and per-`vct` type metadata under `architecture/type-metadata/`.
+The JSON schemas and the OpenAPI are under `architecture/schemas/` and `architecture/openapi/`, and per-`vct` type metadata under `architecture/type-metadata/`.
 
 ---
 

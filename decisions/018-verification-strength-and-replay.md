@@ -67,7 +67,7 @@ Adopt **Option 2**, with the following baseline and escalation.
 
 **Lifetime.** A credential has a single lifetime: `exp` is 30 minutes after `iat`. A flow that outlives it obtains a fresh credential. This amends ADR 007, replacing the tiered expiry table. The lifetime is the re-issue cadence and is a separate clock from presentation freshness.
 
-**Baseline, always applied.** Every presentation is verified per Section 3: the issuer signature, the key-binding signature against `cnf`, `aud` matching the Service Provider, a `nonce`, `sd_hash`, and the lifetime. A `nonce` is present on every key-binding JWT (RFC 9901 §4.3); at baseline the agent generates it, and escalation changes who supplies it rather than whether it is present. For freshness, the Service Provider bounds the age of the key-binding JWT: it MUST reject a key-binding JWT whose `iat` is more than 90 seconds old or more than 30 seconds in the future (§3.4). This is the offline baseline and needs nothing from the Trust Authority at request time. It amends ADR 009: the timestamp mechanism stands, and the tier-keying is removed.
+**Baseline, always applied.** Every presentation is verified per Section 4: the issuer signature, the key-binding signature against `cnf`, `aud` matching the Service Provider, a `nonce`, `sd_hash`, and the lifetime. A `nonce` is present on every key-binding JWT (RFC 9901 §4.3); at baseline the agent generates it, and escalation changes who supplies it rather than whether it is present. For freshness, the Service Provider bounds the age of the key-binding JWT: it MUST reject a key-binding JWT whose `iat` is more than 90 seconds old or more than 30 seconds in the future (§4.4). This is the offline baseline and needs nothing from the Trust Authority at request time. It amends ADR 009: the timestamp mechanism stands, and the tier-keying is removed.
 
 **Escalation, by the Service Provider's policy over the signals and the action.** Where the risk of the action warrants, the Service Provider adds either or both of:
 
@@ -85,8 +85,8 @@ The decisive reason is that the tier was always a stand-in for a decision that i
 - Amends ADR 009: the timestamp-based freshness mechanism is retained and applied to the key-binding JWT; the tier-keyed escalation is replaced by the Service Provider's policy, with a nonce as the challenge where risk warrants.
 - Amends ADR 007: the tiered expiry table is replaced by a single 30-minute lifetime with refresh.
 - The baseline is normative and offline; the escalation is the Service Provider's policy and is non-normative, so two Service Providers may verify the same credential with different rigour.
-- Section 3.4 of the verification document carries this rule directly, with this ADR cited for the rationale: the freshness bound, the nonce, and the status fetch on a risk basis.
-- The freshness bound is 90 seconds of age with 30 seconds of skew, and a `nonce` is present on every presentation; Section 2.4 and Section 3.4 are authoritative for the wire rule.
+- Section 4.4 of the verification document carries this rule directly, with this ADR cited for the rationale: the freshness bound, the nonce, and the status fetch on a risk basis.
+- The freshness bound is 90 seconds of age with 30 seconds of skew, and a `nonce` is present on every presentation; Section 3.4 and Section 4.4 are authoritative for the wire rule.
 - No tier is reintroduced.
 
 ---
