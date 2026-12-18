@@ -55,6 +55,16 @@ CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JSON Object Signing 
 IETF RFC 8037  
 https://www.rfc-editor.org/rfc/rfc8037
 
+**[RFC9864]**  
+Fully-Specified Algorithms for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)  
+IETF RFC 9864  
+https://www.rfc-editor.org/rfc/rfc9864
+
+**[RFC8032]**  
+Edwards-Curve Digital Signature Algorithm (EdDSA)  
+IETF RFC 8032  
+https://www.rfc-editor.org/rfc/rfc8032
+
 **[RFC8725]**  
 JSON Web Token Best Current Practices  
 IETF BCP 225 / RFC 8725  
@@ -265,7 +275,7 @@ https://datatracker.ietf.org/doc/html/rfc3986
 - Updated the SD-JWT VC basis to draft-19 and aligned HTTP retrieval, caching, integrity verification, and protected-subclaim rules
 - Removed published revocation data and the credential `status` claim; revocation is key repudiation plus the 30-minute lifetime (ADR 019)
 - Removed the credential refresh endpoint; a new credential uses the same challenge and issuance steps as first issuance (ADR 020)
-- Added Ed25519 (`EdDSA`) as a second agent binding key type beside P-256 (`ES256`), so one agent key can serve TSAI and Web Bot Auth; Trust Authority signatures stay `ES256` (ADR 021)
+- Added Ed25519 as a second agent binding key type beside P-256 (`ES256`), so one agent key can serve TSAI and Web Bot Auth; Trust Authority signatures stay `ES256` (ADR 021)
 
 ---
 

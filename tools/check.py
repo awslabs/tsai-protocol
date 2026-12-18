@@ -758,6 +758,7 @@ if derived_vector_path.exists():
             ("Ed25519 key with a y coordinate", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "y": ed_x}),
             ("OKP key on another curve", {"kty": "OKP", "crv": "X25519", "x": ed_x}),
             ("Ed25519 key with alg ES256", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "alg": "ES256"}),
+            ("P-256 key with alg Ed25519", dict(derived_vector["cnf"]["jwk"], alg="Ed25519")),
             ("Ed25519 key with private material", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "d": ed_x}),
         ):
             mismatched = copy.deepcopy(derived_vector)
@@ -951,7 +952,7 @@ def freshness_verdict(iat, now):
 for vec in sorted((ARCH / "test-vectors").glob("kb-jwt-*.json")):
     v = load_json(vec)
     validate(v["kb"], KB, f"test-vectors/{vec.name} (kb-jwt)")
-    expected_alg = {"EC": "ES256", "OKP": "EdDSA"}[v.get("cnfKeyType", "EC")]
+    expected_alg = {"EC": "ES256", "OKP": "Ed25519"}[v.get("cnfKeyType", "EC")]
     if v.get("header") != {"alg": expected_alg, "typ": "kb+jwt"}:
         fail(f"[vector] {vec.name}: header must be exactly alg {expected_alg} (matching the cnf key type) and typ kb+jwt")
     got = freshness_verdict(v["kb"]["iat"], v["now"])
