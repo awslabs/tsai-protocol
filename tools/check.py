@@ -746,6 +746,24 @@ if derived_vector_path.exists():
         if rotated["sub"] != derived_vector["sub"] or rotated["cnf"] == derived_vector["cnf"]:
             fail("[derived-vector] rotation did not preserve sub and change cnf")
 
+        from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+        ed_x = base64.urlsafe_b64encode(
+            Ed25519PrivateKey.from_private_bytes(bytes([7]) * 32).public_key().public_bytes_raw()
+        ).rstrip(b"=").decode()
+        ed_credential = copy.deepcopy(derived_vector)
+        ed_credential["cnf"] = {"jwk": {"kty": "OKP", "crv": "Ed25519", "x": ed_x}}
+        if list(derived_validator.iter_errors(ed_credential)):
+            fail("[derived-vector] an Ed25519 cnf key was rejected")
+        for label, bad_jwk in (
+            ("Ed25519 key with a y coordinate", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "y": ed_x}),
+            ("OKP key on another curve", {"kty": "OKP", "crv": "X25519", "x": ed_x}),
+            ("Ed25519 key with alg ES256", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "alg": "ES256"}),
+            ("Ed25519 key with private material", {"kty": "OKP", "crv": "Ed25519", "x": ed_x, "d": ed_x}),
+        ):
+            mismatched = copy.deepcopy(derived_vector)
+            mismatched["cnf"] = {"jwk": bad_jwk}
+            must_reject(mismatched, derived_validator, label)
+
         bad = copy.deepcopy(derived_vector)
         bad["signals"][-1]["level"] = "unknown"
         must_reject(bad, derived_validator, "custom enum")
@@ -933,8 +951,9 @@ def freshness_verdict(iat, now):
 for vec in sorted((ARCH / "test-vectors").glob("kb-jwt-*.json")):
     v = load_json(vec)
     validate(v["kb"], KB, f"test-vectors/{vec.name} (kb-jwt)")
-    if v.get("header") != {"alg": "ES256", "typ": "kb+jwt"}:
-        fail(f"[vector] {vec.name}: header must be exactly alg ES256 and typ kb+jwt")
+    expected_alg = {"EC": "ES256", "OKP": "EdDSA"}[v.get("cnfKeyType", "EC")]
+    if v.get("header") != {"alg": expected_alg, "typ": "kb+jwt"}:
+        fail(f"[vector] {vec.name}: header must be exactly alg {expected_alg} (matching the cnf key type) and typ kb+jwt")
     got = freshness_verdict(v["kb"]["iat"], v["now"])
     if got != v["expect"]:
         fail(f"[vector] {vec.name}: freshness rule gave {got}, expected {v['expect']}")

@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
 ### 5.1.1 What TSAI trusts
 
 - **Trust Authorities** operate honestly, perform the verification they claim (identity, reputation, backing), populate a credential only with what they established (§7.4), protect their signing keys, and honour key repudiation (§7.6).
-- **Cryptography**: ES256, P-256, and SHA-256 are sound, keys have adequate length, random generation has sufficient entropy, and hashes are collision-resistant.
+- **Cryptography**: ES256, P-256, EdDSA, Ed25519, and SHA-256 are sound, keys have adequate length, random generation has sufficient entropy, and hashes are collision-resistant.
 - **Infrastructure**: HTTPS and DNS operate correctly, the certificate authorities behind HTTPS are trustworthy, and systems keep time with NTP.
 - **Participants**: Service Providers verify before granting access and read the signals honestly; agents present credentials they legitimately hold.
 
@@ -61,11 +61,11 @@ A network attacker cannot break HTTPS or forge a signature. A compromised agent 
 
 ## 5.4 Cryptographic Requirements
 
-**Signature profile.** Every TSAI v1 protocol signature MUST use `ES256`: ECDSA over the NIST P-256 curve with SHA-256. This applies to issuer-signed credentials, key-binding JWTs, proof-of-control challenges, Trust Authority operational reports, and HSM attestations. Every signing JWK MUST use `kty` `EC` and `crv` `P-256`; a verifier MUST reject every other `alg`, key type, or curve. TSAI v1 performs no signature-algorithm negotiation.
+**Signature profile.** Every Trust Authority signature MUST use `ES256`: ECDSA over the NIST P-256 curve with SHA-256. This applies to issuer-signed credentials, Trust Authority operational reports, and HSM attestations, and the Trust Authority signing JWK MUST use `kty` `EC` and `crv` `P-256`. An agent binding key MUST be either EC P-256, signing with `ES256`, or Ed25519 (`kty` `OKP`, `crv` `Ed25519`), signing with `EdDSA` (RFC 8037) as defined in RFC 8032. This applies to key-binding JWTs and proof-of-control challenges, and the key type decides the algorithm. A verifier MUST reject every other `alg`, key type, curve, or pairing of key type and `alg`. TSAI v1 performs no signature-algorithm negotiation.
 
 **Hash profile.** TSAI v1 uses SHA-256 for SD-JWT disclosure digests and `sd_hash`, RFC 7638 JWK thumbprints, type-metadata and reputation-methodology integrity, and RFC 9530 request content digests. A verifier MUST reject another digest algorithm in these protocol fields.
 
-**Key generation and use.** Keys and nonces MUST be generated with a cryptographically secure random source; P-256 keys provide at least a 128-bit security level, and nonces carry at least 128 bits of entropy. Implementations MUST use an established cryptographic library or HSM with secure ECDSA nonce generation; software signers SHOULD use deterministic ECDSA per RFC 6979. A TSAI signing key MUST be used only for signing and MUST NOT be reused for encryption or key agreement.
+**Key generation and use.** Keys and nonces MUST be generated with a cryptographically secure random source; P-256 and Ed25519 keys provide at least a 128-bit security level, and nonces carry at least 128 bits of entropy. Implementations MUST use an established cryptographic library or HSM with secure ECDSA nonce generation; software signers SHOULD use deterministic ECDSA per RFC 6979; EdDSA is deterministic by construction. A TSAI signing key MUST be used only for signing and MUST NOT be reused for encryption or key agreement; using one Ed25519 key for both TSAI and Web Bot Auth signatures is allowed, because both are signatures.
 
 **Encryption.** TSAI v1 defines no JWE or other payload-encryption scheme. HTTPS supplies confidentiality in transit, with cipher-suite selection governed by the applicable TLS version; encryption at rest is an implementation concern outside the protocol.
 
@@ -139,7 +139,7 @@ TSAI does not protect against LLM-specific attacks, poor output quality, an agen
 
 ## 5.12 Normative Requirements Summary
 
-**Trust Authorities MUST** hold EC/P-256 signing keys in an HSM, use `ES256` for every TSAI signature, verify an agent and match contents to the evaluation before issuing (§7.4), support key repudiation (§7.6), and publish compact-JWS operational reports, HSM attestations, and evaluation criteria (§7.10–§7.11).
+**Trust Authorities MUST** hold EC/P-256 signing keys in an HSM, use `ES256` for every Trust Authority signature, accept only P-256 and Ed25519 agent binding keys, verify an agent and match contents to the evaluation before issuing (§7.4), support key repudiation (§7.6), and publish compact-JWS operational reports, HSM attestations, and evaluation criteria (§7.10–§7.11).
 
 **Agents MUST** protect the `cnf` private key, present only over HTTPS, and present an unexpired credential.
 
