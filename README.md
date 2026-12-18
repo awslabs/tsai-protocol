@@ -21,7 +21,7 @@ A **User** may direct the agent, but the TSAI credential does not identify that 
 
 ### Identity and issuance
 
-An Operator enrols with a Trust Authority, establishes its legal identity and controlled domains, and registers each agent under a persistent HTTPS identifier. The agent also registers a P-256 binding key. The identifier remains stable when that key rotates, so reputation, status, and Service Provider policy remain attached to the same agent.
+An Operator enrols with a Trust Authority, establishes its legal identity and controlled domains, and registers each agent under a persistent HTTPS identifier. The agent also registers a binding key, P-256 or Ed25519. The identifier remains stable when that key rotates, so reputation, status, and Service Provider policy remain attached to the same agent.
 
 The Trust Authority issues a short-lived [SD-JWT VC](https://www.ietf.org/archive/id/draft-ietf-oauth-sd-jwt-vc-19.html) only after establishing the claims it contains. Every credential identifies the accountable Operator through a required identity floor: legal name, jurisdiction, verification depth, and a recently verified controlled domain.
 
@@ -31,7 +31,7 @@ The credential carries a flat list of signals across identity, reputation, compl
 
 Reputation scores remain specific to the Trust Authority that issues them. Registered scores use a normalised value from 0 to 1, where higher values are more favourable under the referenced methodology. Each score pins an immutable, versioned methodology document, so a Service Provider or auditor can determine how it was produced without requiring every authority to share one evaluation model.
 
-TSAI v1 mandates [ES256](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.4) signatures, P-256 signing and binding keys, and [SHA-256](https://www.rfc-editor.org/rfc/rfc6234.html) protocol digests. Credentials expire after 30 minutes, while time-sensitive signals carry their own confirmation time.
+TSAI v1 mandates [ES256](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.4) signatures and P-256 keys for Trust Authorities, [Ed25519](https://www.rfc-editor.org/rfc/rfc9864.html) or ES256 with P-256 for agent binding keys, and [SHA-256](https://www.rfc-editor.org/rfc/rfc6234.html) protocol digests. Credentials expire after 30 minutes, while time-sensitive signals carry their own confirmation time.
 
 ### Presentation and verification
 
