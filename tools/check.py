@@ -949,12 +949,25 @@ def freshness_verdict(iat, now):
     return "OK"
 
 
+def kb_header_ok(vector):
+    alg = {"EC": "ES256", "OKP": "Ed25519"}.get(vector.get("cnfKeyType", "EC"))
+    return alg is not None and vector.get("header") == {"alg": alg, "typ": "kb+jwt"}
+
+
+for _label, _vector in (
+    ("Ed25519 key with ES256", {"cnfKeyType": "OKP", "header": {"alg": "ES256", "typ": "kb+jwt"}}),
+    ("Ed25519 key with EdDSA", {"cnfKeyType": "OKP", "header": {"alg": "EdDSA", "typ": "kb+jwt"}}),
+    ("P-256 key with Ed25519", {"header": {"alg": "Ed25519", "typ": "kb+jwt"}}),
+    ("unknown key type", {"cnfKeyType": "RSA", "header": {"alg": "RS256", "typ": "kb+jwt"}}),
+):
+    if kb_header_ok(_vector):
+        fail(f"[vector] mismatched key-binding header was accepted: {_label}")
+
 for vec in sorted((ARCH / "test-vectors").glob("kb-jwt-*.json")):
     v = load_json(vec)
     validate(v["kb"], KB, f"test-vectors/{vec.name} (kb-jwt)")
-    expected_alg = {"EC": "ES256", "OKP": "Ed25519"}[v.get("cnfKeyType", "EC")]
-    if v.get("header") != {"alg": expected_alg, "typ": "kb+jwt"}:
-        fail(f"[vector] {vec.name}: header must be exactly alg {expected_alg} (matching the cnf key type) and typ kb+jwt")
+    if not kb_header_ok(v):
+        fail(f"[vector] {vec.name}: header must be exactly typ kb+jwt and the alg matching the cnf key type (ES256 for EC, Ed25519 for OKP)")
     got = freshness_verdict(v["kb"]["iat"], v["now"])
     if got != v["expect"]:
         fail(f"[vector] {vec.name}: freshness rule gave {got}, expected {v['expect']}")

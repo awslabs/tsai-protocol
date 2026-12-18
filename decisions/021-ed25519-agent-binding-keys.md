@@ -36,7 +36,7 @@ This extends the v1 algorithm allowlist, which ADR 015 says future algorithm mig
 
 ## Consequences
 
-- The `cnf` JWK may be an Ed25519 key, and the credential schema, key-binding JWT schema and OpenAPI proof-of-control description allow it.
+- The `cnf` JWK may be an Ed25519 key, and the credential schema and the OpenAPI proof-of-control description allow it; the key-binding JWT description names it.
 - A Trust Authority normalises a registered key to an EC P-256 or Ed25519 JWK and uses its RFC 7638 thumbprint as `kid`; any other key type or curve is rejected.
 - The `ES256` constraint of ADR 015 now applies to Trust Authority signatures and P-256 binding keys, and ADR 014's P-256 binding key is one of two allowed key types.
 - A registered binding key is an EC P-256 or Ed25519 JWK, which replaces the P-256-only definition in ADR 017.
