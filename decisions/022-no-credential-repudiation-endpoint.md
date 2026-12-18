@@ -8,7 +8,7 @@ SPDX-License-Identifier: Apache-2.0
 **Status:** Accepted  
 **Date:** 2026-12-18  
 **Deciders:** TSAI Working Group  
-**Relationship to ADR 017:** amends [ADR 017 — Party Identity and Key Discovery](./017-party-identity-and-key-discovery.md)
+**Depends on:** [ADR 017 — Party Identity and Key Discovery](./017-party-identity-and-key-discovery.md), [ADR 019 — No Published Revocation Data for Agents](./019-no-published-revocation-data.md)
 
 ---
 
