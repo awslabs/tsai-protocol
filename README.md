@@ -31,7 +31,7 @@ The credential carries a flat list of signals across identity, reputation, compl
 
 Reputation scores remain specific to the Trust Authority that issues them. Registered scores use a normalised value from 0 to 1, where higher values are more favourable under the referenced methodology. Each score pins an immutable, versioned methodology document, so a Service Provider or auditor can determine how it was produced without requiring every authority to share one evaluation model.
 
-TSAI v1 mandates [ES256](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.4) signatures and P-256 keys for Trust Authorities, [EdDSA](https://www.rfc-editor.org/rfc/rfc8037.html) with Ed25519 or ES256 with P-256 for agent binding keys, and [SHA-256](https://www.rfc-editor.org/rfc/rfc6234.html) protocol digests. Credentials expire after 30 minutes, while time-sensitive signals carry their own confirmation time.
+TSAI v1 mandates [ES256](https://www.rfc-editor.org/rfc/rfc7518.html#section-3.4) signatures and P-256 keys for Trust Authorities, [Ed25519](https://www.rfc-editor.org/rfc/rfc9864.html) or ES256 with P-256 for agent binding keys, and [SHA-256](https://www.rfc-editor.org/rfc/rfc6234.html) protocol digests. Credentials expire after 30 minutes, while time-sensitive signals carry their own confirmation time.
 
 ### Presentation and verification
 

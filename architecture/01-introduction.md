@@ -94,7 +94,7 @@ The domain model behind the credential is in `02-tsai-ontology.md`. The JSON sch
 
 - **[SD-JWT-VC]** SD-JWT-based Verifiable Credentials, draft-ietf-oauth-sd-jwt-vc-19
 - **[SD-JWT]** Selective Disclosure for JWTs (SD-JWT), RFC 9901
-- **[RFC7519]** JSON Web Token (JWT); **[RFC7515]** JSON Web Signature (JWS); **[RFC7638]** JWK Thumbprint; **[RFC7800]** Proof-of-Possession Key Semantics (`cnf`); **[RFC7517]** JSON Web Key (JWK); **[RFC7518]** JSON Web Algorithms (ES256); **[RFC8037]** CFRG Elliptic Curve Signatures in JOSE (EdDSA, Ed25519)
+- **[RFC7519]** JSON Web Token (JWT); **[RFC7515]** JSON Web Signature (JWS); **[RFC7638]** JWK Thumbprint; **[RFC7800]** Proof-of-Possession Key Semantics (`cnf`); **[RFC7517]** JSON Web Key (JWK); **[RFC7518]** JSON Web Algorithms (ES256); **[RFC8037]** CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JOSE; **[RFC9864]** Fully-Specified Algorithms for JOSE and COSE (`Ed25519`)
 - **[RFC2119]** and **[RFC8174]** BCP 14 requirement-level keywords; **[RFC8259]** JSON
 
 ---
