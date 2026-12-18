@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
 
 The original specification had a credential-level revoke call under credentials, which is why the repudiation endpoint sat there in the protocol API. Once credential revocation was dropped and only key repudiation was kept (ADR 019), the endpoint related to the association between an agent and its public key, not to a credential.
 
-Repudiation is therefore the duty of the management part of the API, under agent keys (Section 8.6). A second route under credentials in the protocol API would duplicate it.
+Repudiation is therefore the duty of the management part of the API, alongside key registration (Section 8.6). A second route under credentials in the protocol API would duplicate it.
 
 ---
 
