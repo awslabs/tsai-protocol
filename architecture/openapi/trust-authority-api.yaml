@@ -107,57 +107,6 @@ paths:
         '500':
           $ref: '#/components/responses/ServerError'
 
-  /credentials/repudiate:
-    post:
-      summary: Repudiate a binding key
-      description: |
-        An enrolled operator repudiates a binding key. The Trust Authority
-        refuses further issuance against it (Section 7.6).
-      operationId: repudiateKey
-      tags: [credentials]
-      security:
-        - operatorAuth: []
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: object
-              required: [kid]
-              properties:
-                kid:
-                  type: string
-                  pattern: '^[A-Za-z0-9_-]{43}$'
-                  description: RFC 7638 thumbprint of the registered binding key to repudiate
-              additionalProperties: false
-      responses:
-        '204':
-          description: Repudiated
-        '400':
-          $ref: '#/components/responses/BadRequest'
-        '401':
-          description: Operator authentication failed
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-              example: { error: unauthorized, error_description: Operator authentication failed }
-        '403':
-          description: Binding key is not managed by the authenticated operator
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-              example: { error: forbidden, error_description: Binding key is not managed by this operator }
-        '404':
-          description: Registered binding key not found
-          content:
-            application/json:
-              schema: { $ref: '#/components/schemas/Error' }
-              example: { error: not_found, error_description: Registered binding key not found }
-        '429':
-          $ref: '#/components/responses/RateLimitExceeded'
-        '500':
-          $ref: '#/components/responses/ServerError'
-
   /.well-known/jwt-vc-issuer:
     get:
       summary: SD-JWT VC issuer metadata (signing keys)
@@ -239,9 +188,8 @@ components:
       scheme: bearer
       description: >-
         The operator's authenticated session, established out of band at
-        enrolment (Section 7.2). Challenge creation, issuance,
-        registration management, and repudiation run within it; proof of
-        control then verifies a pre-registered binding key.
+        enrolment (Section 7.2). Challenge creation and issuance run within
+        it; proof of control then verifies a pre-registered binding key.
   schemas:
     ChallengeRequest:
       type: object

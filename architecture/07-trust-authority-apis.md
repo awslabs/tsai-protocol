@@ -23,7 +23,7 @@ Beyond the API, a Trust Authority publishes signing-key metadata using the `jwt-
 
 An operator enrols with a Trust Authority out of band, through the legal-identity and domain verification that the credential's identity floor attests. Enrolment establishes an authenticated management channel and an operator account. For the normative HTTP API, `operatorAuth` is a bearer session; TSAI does not mandate how that session is established. It MUST provide strong operator identity, scoped authorisation, auditable management actions, and session binding. OAuth 2.1 is RECOMMENDED as the session-establishment mechanism but is not required. A Trust Authority SHOULD scope each session to the required agents and operations, limit its lifetime, and support immediate revocation; an operator SHOULD keep management credentials outside the agent runtime where practical.
 
-The authenticated management interface for operator enrolment, agent registration, and key registration is TA-specific and outside the v1 OpenAPI scope. TSAI standardises the resulting registration state and the preconditions for challenge creation, issuance, and repudiation.
+The authenticated management interface for operator enrolment, agent registration, key registration, and key repudiation is TA-specific and outside the v1 OpenAPI scope. TSAI standardises the resulting registration state, the preconditions for challenge creation and issuance, and the effect of repudiation (Section 7.6).
 
 Before credential issuance, the operator registers each agent under that account. The agent record contains a required persistent HTTPS `sub`, one current verified `dct`, registered binding keys, status, reputation association, and lifecycle state. Before storage, the TA MUST convert a domain to canonical lower-case ASCII A-label form and remove any trailing dot; credentials MUST NOT carry a Unicode U-label or non-canonical hostname. The canonical `sub` hostname MUST exactly equal the registered `dct`; a subdomain is accepted only when separately verified as `dct`.
 
@@ -63,7 +63,7 @@ The short lifetime carries most of the lifecycle. To stop an agent, the Trust Au
 
 ## 7.6 Key Repudiation
 
-The persistent agent identity is `sub`; binding keys can rotate or be compromised without changing it. An operator MUST be able to repudiate a registered key through the authenticated management channel. On repudiation the Trust Authority MUST refuse further issuance against that key. Credentials already issued remain valid until `exp`, at most 30 minutes later. An operator that needs to replace the key registers and proves a new one against the same agent record.
+The persistent agent identity is `sub`; binding keys can rotate or be compromised without changing it. An operator MUST be able to repudiate a registered key through the authenticated management channel. Repudiation acts on the association between an agent and its public key, not on a credential, so it belongs to the management interface alongside key registration and the v1 OpenAPI has no repudiation endpoint. On repudiation the Trust Authority MUST refuse further issuance against that key. Credentials already issued remain valid until `exp`, at most 30 minutes later. An operator that needs to replace the key registers and proves a new one against the same agent record.
 
 ---
 
