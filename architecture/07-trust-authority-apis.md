@@ -160,6 +160,6 @@ Assurance levels are `independent-audit` (a third party verified HSM use, the st
 
 - OpenAPI Specification: [`openapi/trust-authority-api.yaml`](openapi/trust-authority-api.yaml)
 - TSAI Credential Format (Section 2), TSAI Verification (Section 3)
-- ADR 011 (transparency), ADR 015 (holder-directed issuance and Type Metadata), ADR 016 (identity floor and reputation)
+- ADR 011 (transparency), ADR 019 (no published revocation data), ADR 015 (holder-directed issuance and Type Metadata), ADR 016 (identity floor and reputation)
 - draft-ietf-oauth-sd-jwt-vc-19
 - RFC 7515 (JWS), RFC 7518 (ES256), RFC 7519 (JWT), RFC 7638 (JWK Thumbprint), RFC 8615 (Well-Known URIs)

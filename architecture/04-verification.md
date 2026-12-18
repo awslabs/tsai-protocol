@@ -137,4 +137,4 @@ A Service Provider MAY cache a verification result. A cached result MUST NOT be 
 - draft-ietf-oauth-sd-jwt-vc-19 — SD-JWT VC (§4 discovery, §7.1 fetch hardening)
 - RFC 9901 — SD-JWT (§4.3, §4.3.1, §7.1, §7.3, §9.7)
 - RFC 9530 — Digest Fields; RFC 7519 — JWT; RFC 7515 — JWS; RFC 7638 — JWK Thumbprint
-- ADR 018 (verification strength), ADR 016 (identity floor), ADR 014 (request binding)
+- ADR 018 (verification strength), ADR 019 (no published revocation data), ADR 016 (identity floor), ADR 014 (request binding)

@@ -33,7 +33,7 @@ TSAI does not monitor runtime behaviour, validate outputs, prevent prompt inject
 
 ### 5.1.4 Centralisation risks
 
-Professional Trust Authorities (ADR 002) bring centralisation risks and mitigations: outage is covered by the offline base path and the 30-minute lifetime and by several authorities; key compromise by HSM storage, several authorities, the short lifetime, and key repudiation; misbehaviour by the signed operational report (§7.10); oligopoly and lock-in by open verification and portable SD-JWT VCs; regulatory capture by authorities in different jurisdictions. Service Providers choose which to trust, agents which to use, and the governance body is multi-stakeholder.
+Professional Trust Authorities (ADR 002) bring centralisation risks and mitigations: outage is covered by the offline base path and the 30-minute lifetime and by several authorities; key compromise by HSM storage, several authorities, and the short lifetime; misbehaviour by the signed operational report (§7.10); oligopoly and lock-in by open verification and portable SD-JWT VCs; regulatory capture by authorities in different jurisdictions. Service Providers choose which to trust, agents which to use, and the governance body is multi-stakeholder.
 
 ---
 
@@ -53,7 +53,7 @@ Normative at the protocol level: the SD-JWT VC format (Section 2), the verificat
 | Forge a credential | Issuer signature verified against the key from `jwt-vc-issuer`, with `x5c` rejected and `issuer` pinned to `iss` |
 | Server-side request forgery via a fetched URL | URL validation, private-address refusal, bounded size and timeout (§3.6) |
 | Hijack DNS | HTTPS required, DNSSEC where available and where a `prv` is relied on |
-| Compromise a Trust Authority | HSM keys, several authorities, short lifetime, key repudiation, operational transparency |
+| Compromise a Trust Authority | HSM keys, several authorities, short lifetime, operational transparency |
 
 A network attacker cannot break HTTPS or forge a signature. A compromised agent holds valid credentials but cannot alter their contents or extend their life. A malicious Trust Authority can issue its own credentials but cannot forge another's. A malicious Service Provider sees what is presented to it but cannot reuse it, because the presentation is bound to it by `aud` and to the holder by `cnf`.
 
@@ -153,4 +153,4 @@ TSAI does not protect against LLM-specific attacks, poor output quality, an agen
 
 - draft-ietf-oauth-sd-jwt-vc-19; RFC 9901 (§10.1 correlation, §10.2 key storage)
 - RFC 7519, RFC 7518, RFC 7515, RFC 7638, RFC 8725, RFC 6979, RFC 9530; NIST SP 800-57
-- ADR 007, ADR 014, ADR 016, ADR 017, ADR 018
+- ADR 007, ADR 014, ADR 016, ADR 017, ADR 018, ADR 019
