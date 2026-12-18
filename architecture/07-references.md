@@ -198,8 +198,8 @@ ADR 013: VP-JWT Claim Structure (serialisation superseded by ADR 015; self-conta
 TSAI Working Group, June 2026  
 `decisions/013-vp-jwt-claim-structure.md`
 
-**[TSAI-ADR-014..023]**  
-Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018), Ed25519 Agent Binding Keys (ADR 021, amends 014, 015 and 017), Key Repudiation in the Management API (ADR 022), Section Numbering Follows File Order (ADR 023).  
+**[TSAI-ADR-014..022]**  
+Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018), Ed25519 Agent Binding Keys (ADR 021, amends 014, 015 and 017), Key Repudiation in the Management API (ADR 022).  
 TSAI Working Group  
 `decisions/`
 
@@ -277,7 +277,7 @@ https://datatracker.ietf.org/doc/html/rfc3986
 - Removed the credential refresh endpoint; a new credential uses the same challenge and issuance steps as first issuance (ADR 020)
 - Added Ed25519 as a second agent binding key type beside P-256 (`ES256`), so one agent key can serve TSAI and Web Bot Auth; Trust Authority signatures stay `ES256` (ADR 021)
 - Moved key repudiation out of the protocol OpenAPI; it is an endpoint of the management API, which is outside the v1 protocol OpenAPI scope (ADR 022)
-- Numbered the sections to follow the file order: the domain model is section 2, the credential format section 3, and the Trust Authority APIs section 8, with section references updated (ADR 023)
+- Numbered the sections to follow the file order: the domain model is section 2, the credential format section 3, and the Trust Authority APIs section 8, with section references updated
 
 ---
 
