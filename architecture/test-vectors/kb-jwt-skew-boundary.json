@@ -1,6 +1,6 @@
 {
   "$comment": "Copyright Amazon.com Inc. or its affiliates. SPDX-License-Identifier: Apache-2.0",
-  "description": "Boundary-valid key-binding JWT: iat is exactly 30 seconds after the verifier's now and is accepted by Section 3.4.",
+  "description": "Boundary-valid key-binding JWT: iat is exactly 30 seconds after the verifier's now and is accepted by Section 4.4.",
   "now": 1781863260,
   "header": { "alg": "ES256", "typ": "kb+jwt" },
   "expect": "OK",

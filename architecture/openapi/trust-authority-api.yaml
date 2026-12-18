@@ -23,7 +23,7 @@ servers:
       metadata) MAY instead be mounted under a path prefix. The status
       report and HSM attestation remain origin-rooted. Issuer metadata starts at the origin-rooted
       /.well-known/jwt-vc-issuer suffix and appends any issuer path, per the
-      SD-JWT VC insertion rule (Section 2.8, Section 3.2.1).
+      SD-JWT VC insertion rule (Section 3.8, Section 4.2.1).
 
 tags:
   - name: credentials
@@ -129,7 +129,7 @@ paths:
 
   /.well-known/tsai-ta-status:
     get:
-      summary: Signed operational status report (Section 7.10)
+      summary: Signed operational status report (Section 8.10)
       description: >-
         Origin-rooted compact ES256 JWS with typ tsai-ta-status+jwt,
         served regardless of any API base path.
@@ -148,7 +148,7 @@ paths:
 
   /.well-known/tsai-ta-hsm-attestation:
     get:
-      summary: Signed HSM attestation (Section 7.11)
+      summary: Signed HSM attestation (Section 8.11)
       description: >-
         Origin-rooted compact ES256 JWS with typ
         tsai-ta-hsm-attestation+jwt, served regardless of any API base path.
@@ -188,7 +188,7 @@ components:
       scheme: bearer
       description: >-
         The operator's authenticated session, established out of band at
-        enrolment (Section 7.2). Challenge creation and issuance run within
+        enrolment (Section 8.2). Challenge creation and issuance run within
         it; proof of control then verifies a pre-registered binding key.
   schemas:
     ChallengeRequest:

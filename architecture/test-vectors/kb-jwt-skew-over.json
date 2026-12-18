@@ -1,6 +1,6 @@
 {
   "$comment": "Copyright Amazon.com Inc. or its affiliates. SPDX-License-Identifier: Apache-2.0",
-  "description": "Future key-binding JWT: iat is 31 seconds after the verifier's now and is rejected by Section 3.4.",
+  "description": "Future key-binding JWT: iat is 31 seconds after the verifier's now and is rejected by Section 4.4.",
   "now": 1781863260,
   "header": { "alg": "ES256", "typ": "kb+jwt" },
   "expect": "STALE_PRESENTATION",

@@ -11,27 +11,27 @@ SPDX-License-Identifier: Apache-2.0
 
 ---
 
-## Overview
+## 2.1 Overview
 
-TSAI models the relationship between an operator, the legal entity, and an agent, the program it runs. This document defines that relationship and how signals attach to each. The wire form is the flat signal list of the credential (Section 2); this is the model behind it.
+TSAI models the relationship between an operator, the legal entity, and an agent, the program it runs. This document defines that relationship and how signals attach to each. The wire form is the flat signal list of the credential (Section 3); this is the model behind it.
 
 ---
 
-## Operator
+## 2.2 Operator
 
 The legal entity, a company, organisation, or individual, that runs agents and is legally accountable for them. Within a credential the operator is identified by its identity signals, its legal name, jurisdiction, and a verified domain, rather than by a minted identifier (ADR 017). It carries the signals shared across all of its agents: identity, compliance, and assurance.
 
-## Agent
+## 2.3 Agent
 
 The program that makes requests on behalf of an operator. It has a stable identity across key rotation and carries its own reputation; the operator may also carry reputation aggregated across its agents (ADR 016, ADR 017).
 
-## The operatedBy relationship
+## 2.4 The operatedBy relationship
 
 Each agent has exactly one operator. One operator can run several agents, each building its own reputation while sharing the operator's identity, compliance, and assurance. One operator per agent keeps accountability clear; a joint venture names one party as the operator.
 
 ---
 
-## Signal Attribution
+## 2.5 Signal Attribution
 
 Each signal in the flat list is about either the operator or the agent.
 
@@ -42,7 +42,7 @@ Authorization, the constraints on what an agent may do, is delegation rather tha
 
 ---
 
-## Example
+## 2.6 Example
 
 A flat signal list carrying operator-level and agent-level signals:
 
@@ -62,7 +62,7 @@ The four identity signals and the compliance signal describe the operator. The t
 
 ---
 
-## Design Rationale
+## 2.7 Design Rationale
 
 **One operator per agent.** A single accountable party per agent keeps the trust model simple and the responsibility unambiguous.
 
@@ -72,7 +72,7 @@ The four identity signals and the compliance signal describe the operator. The t
 
 ---
 
-## References
+## 2.8 References
 
 - draft-ietf-oauth-sd-jwt-vc-19 — SD-JWT-based Verifiable Credentials
 - TSAI ADR 014 (Holder Binding), ADR 016 (Trust Signal Structure), ADR 017 (Party Identity)
