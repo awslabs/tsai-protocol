@@ -10,7 +10,7 @@ SPDX-License-Identifier: Apache-2.0
 **Deciders:** TSAI Working Group  
 **Relationship to ADR 018:** amends [ADR 018 — Verification Strength, Replay, and Lifetime without Tiers](./018-verification-strength-and-replay.md)  
 **Relationship to ADR 015:** amends [ADR 015 — Credential Serialisation Format](./015-credential-serialisation-format.md)  
-**Relationship to ADR 017:** amends [ADR 017 — Party Identity and Key Discovery](./017-party-identity-and-key-discovery.md), which tied the `status` claim to `sub`
+**Relationship to ADR 017:** amends [ADR 017 — Party Identity and Key Discovery](./017-party-identity-and-key-discovery.md), which keys agent-level status to `sub`
 
 ---
 
