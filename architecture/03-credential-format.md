@@ -135,7 +135,7 @@ Absence of a signal is not a negative assertion. It may mean the Trust Authority
 
 | Field | Requirement | Meaning |
 |---|---|---|
-| `cat` | REQUIRED | The category code (Sections 3.5.3–2.5.6). |
+| `cat` | REQUIRED | The category code (Sections 3.5.3–3.5.6). |
 | `typ` | REQUIRED | The type code within the category. |
 | `prv` | CONDITIONAL | The provider of a third-party signal, a `did:web` (Section 3.8); present on compliance and assurance, omitted where the Trust Authority is the source. |
 | `asof` | CONDITIONAL | The time the Trust Authority established or last confirmed the fact, seconds since the epoch. REQUIRED for reputation, compliance, assurance, and `idn/dct`; RECOMMENDED for other identity signals. It carries signal currency, which the 30-minute lifetime does not (Section 6.11). |
