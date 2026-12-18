@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Context
 
-ES256 became the only algorithm in the August 2026 SD-JWT VC revision, to avoid algorithm negotiation (Section 3.3). Web Bot Auth integration came with ADR 014, and Web Bot Auth (Cloudflare) only supports Ed25519.
+ES256 became the only algorithm in the August 2026 SD-JWT VC revision, to avoid algorithm negotiation (Section 5.4). Web Bot Auth integration came with ADR 014, and Web Bot Auth (Cloudflare) only supports Ed25519.
 
 Without a second algorithm, an agent must keep and protect two keys: a P-256 key for TSAI and an Ed25519 key for Web Bot Auth.
 
