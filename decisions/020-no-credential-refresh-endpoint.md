@@ -16,9 +16,9 @@ SPDX-License-Identifier: Apache-2.0
 
 ## Context
 
-Refresh has been in the specification since the first draft, when credentials were designed to be extended. Credentials are now 30 minutes long and re-issued on demand (Section 2.7.1).
+Refresh has been in the specification since the first draft, when credentials were designed to be extended. Credentials are now 30 minutes long and re-issued on demand (Section 3.7.1).
 
-TSAI does not create authentication tokens on behalf of users. Each agent has its own client credentials (machine-to-machine authentication), so there is no user session to renew. A refresh needs a new challenge, the same as first issuance (Section 7.3), so a separate endpoint adds nothing.
+TSAI does not create authentication tokens on behalf of users. Each agent has its own client credentials (machine-to-machine authentication), so there is no user session to renew. A refresh needs a new challenge, the same as first issuance (Section 8.3), so a separate endpoint adds nothing.
 
 ---
 
@@ -32,5 +32,5 @@ The Trust Authority API has no refresh endpoint. An agent that needs a credentia
 
 - `POST /credentials/refresh`, its request schema and the `refresh` entry in the metadata endpoints are removed from the OpenAPI.
 - The Trust Authority no longer lists refresh among the operations it authenticates, and the rate-limit guidance no longer names refreshes.
-- The credential refresh API of ADR 007 no longer applies, and the 80 per cent refresh cadence of Section 7.5 is dropped; the lifetime is the re-issue cadence.
+- The credential refresh API of ADR 007 no longer applies, and the 80 per cent refresh cadence of Section 8.5 is dropped; the lifetime is the re-issue cadence.
 - ADR 018's "30-minute lifetime with refresh" becomes a 30-minute lifetime with re-issuance, and ADR 017's "issuance and refresh" becomes issuance.

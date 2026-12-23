@@ -11,7 +11,7 @@ Mechanises the artefact-agreement checks from the review process feedback:
   3. Type Metadata, credential schemas, reputation methodology documents, and
      their integrity bindings agree;
   4. the key-binding-JWT test vectors are schema-valid and their freshness verdict
-     matches the Section 3.4 rule;
+     matches the Section 4.4 rule;
   5. no review-artefact tokens ([A-L].n) leak into the repository;
   6. the OpenAPI parses and declares a servers block;
   7. (warning only) every "Section n.n" / "§n.n" cross-reference resolves to a heading.
@@ -943,7 +943,7 @@ verify_ta_jws_vector("ta-hsm-attestation-jws.json", "tsai-ta-hsm-attestation+jwt
 
 # ---- 5. key-binding-JWT test vectors: schema + freshness rule -------------
 def freshness_verdict(iat, now):
-    # Section 3.4: reject if iat > now + 30 or iat < now - 90
+    # Section 4.4: reject if iat > now + 30 or iat < now - 90
     if iat > now + 30 or iat < now - 90:
         return "STALE_PRESENTATION"
     return "OK"
