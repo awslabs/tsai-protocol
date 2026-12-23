@@ -50,6 +50,21 @@ JSON Web Algorithms (JWA), including ES256
 IETF RFC 7518  
 https://www.rfc-editor.org/rfc/rfc7518
 
+**[RFC8037]**  
+CFRG Elliptic Curve Diffie-Hellman (ECDH) and Signatures in JSON Object Signing and Encryption (JOSE)  
+IETF RFC 8037  
+https://www.rfc-editor.org/rfc/rfc8037
+
+**[RFC9864]**  
+Fully-Specified Algorithms for JSON Object Signing and Encryption (JOSE) and CBOR Object Signing and Encryption (COSE)  
+IETF RFC 9864  
+https://www.rfc-editor.org/rfc/rfc9864
+
+**[RFC8032]**  
+Edwards-Curve Digital Signature Algorithm (EdDSA)  
+IETF RFC 8032  
+https://www.rfc-editor.org/rfc/rfc8032
+
 **[RFC8725]**  
 JSON Web Token Best Current Practices  
 IETF BCP 225 / RFC 8725  
@@ -183,8 +198,8 @@ ADR 013: VP-JWT Claim Structure (serialisation superseded by ADR 015; self-conta
 TSAI Working Group, June 2026  
 `decisions/013-vp-jwt-claim-structure.md`
 
-**[TSAI-ADR-014..020]**  
-Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018).  
+**[TSAI-ADR-014..021]**  
+Follow-on ADRs: Holder Binding and Request Binding (ADR 014), Credential Serialisation, Holder-Directed Issuance, and Type Metadata (ADR 015, supersedes 003), Trust Signal Structure, Identity Floor, and Reputation (ADR 016, supersedes 004), Party Identity (ADR 017, supersedes 006), Verification Strength and Replay (ADR 018, amends 007 and 009), No Published Revocation Data (ADR 019, amends 015, 017 and 018), No Credential Refresh Endpoint (ADR 020, amends 007, 017 and 018), Ed25519 Agent Binding Keys (ADR 021, amends 014, 015 and 017).  
 TSAI Working Group  
 `decisions/`
 
@@ -260,6 +275,7 @@ https://datatracker.ietf.org/doc/html/rfc3986
 - Updated the SD-JWT VC basis to draft-19 and aligned HTTP retrieval, caching, integrity verification, and protected-subclaim rules
 - Removed published revocation data and the credential `status` claim; revocation is key repudiation plus the 30-minute lifetime (ADR 019)
 - Removed the credential refresh endpoint; a new credential uses the same challenge and issuance steps as first issuance (ADR 020)
+- Added Ed25519 as a second agent binding key type beside P-256 (`ES256`), so one agent key can serve TSAI and Web Bot Auth; Trust Authority signatures stay `ES256` (ADR 021)
 
 ---
 

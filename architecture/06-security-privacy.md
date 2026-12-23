@@ -16,7 +16,7 @@ SPDX-License-Identifier: Apache-2.0
 ### 5.1.1 What TSAI trusts
 
 - **Trust Authorities** operate honestly, perform the verification they claim (identity, reputation, backing), populate a credential only with what they established (§7.4), protect their signing keys, and honour key repudiation (§7.6).
-- **Cryptography**: ES256, P-256, and SHA-256 are sound, keys have adequate length, random generation has sufficient entropy, and hashes are collision-resistant.
+- **Cryptography**: ES256, P-256, Ed25519, and SHA-256 are sound, keys have adequate length, random generation has sufficient entropy, and hashes are collision-resistant.
 - **Infrastructure**: HTTPS and DNS operate correctly, the certificate authorities behind HTTPS are trustworthy, and systems keep time with NTP.
 - **Participants**: Service Providers verify before granting access and read the signals honestly; agents present credentials they legitimately hold.
 
@@ -61,15 +61,15 @@ A network attacker cannot break HTTPS or forge a signature. A compromised agent 
 
 ## 5.4 Cryptographic Requirements
 
-**Signature profile.** Every TSAI v1 protocol signature MUST use `ES256`: ECDSA over the NIST P-256 curve with SHA-256. This applies to issuer-signed credentials, key-binding JWTs, proof-of-control challenges, Trust Authority operational reports, and HSM attestations. Every signing JWK MUST use `kty` `EC` and `crv` `P-256`; a verifier MUST reject every other `alg`, key type, or curve. TSAI v1 performs no signature-algorithm negotiation.
+**Signature profile.** Every Trust Authority signature MUST use `ES256`: ECDSA over the NIST P-256 curve with SHA-256. This applies to issuer-signed credentials, Trust Authority operational reports, and HSM attestations, and the Trust Authority signing JWK MUST use `kty` `EC` and `crv` `P-256`. An agent binding key MUST be either EC P-256, signing with `ES256`, or Ed25519 (`kty` `OKP`, `crv` `Ed25519`), signing with `Ed25519` (RFC 9864), the EdDSA scheme of RFC 8032 on that curve. This applies to key-binding JWTs and proof-of-control challenges, and the key type decides the algorithm. A verifier MUST reject every other `alg`, key type, curve, or pairing of key type and `alg`. TSAI v1 performs no signature-algorithm negotiation.
 
 **Hash profile.** TSAI v1 uses SHA-256 for SD-JWT disclosure digests and `sd_hash`, RFC 7638 JWK thumbprints, type-metadata and reputation-methodology integrity, and RFC 9530 request content digests. A verifier MUST reject another digest algorithm in these protocol fields.
 
-**Key generation and use.** Keys and nonces MUST be generated with a cryptographically secure random source; P-256 keys provide at least a 128-bit security level, and nonces carry at least 128 bits of entropy. Implementations MUST use an established cryptographic library or HSM with secure ECDSA nonce generation; software signers SHOULD use deterministic ECDSA per RFC 6979. A TSAI signing key MUST be used only for signing and MUST NOT be reused for encryption or key agreement.
+**Key generation and use.** Keys and nonces MUST be generated with a cryptographically secure random source; P-256 and Ed25519 keys provide at least a 128-bit security level, and nonces carry at least 128 bits of entropy. Implementations MUST use an established cryptographic library or HSM with secure ECDSA nonce generation; software signers SHOULD use deterministic ECDSA per RFC 6979; Ed25519 signatures are deterministic by construction (RFC 8032). A TSAI signing key MUST be used only for signing and MUST NOT be reused for encryption or key agreement; using one agent key, Ed25519 or P-256, for both TSAI and Web Bot Auth signatures is allowed, because both are signatures over inputs that cannot be parsed as each other: the proof-of-control challenge is lowercase hexadecimal of at least 64 characters, the key-binding JWT signing input is two base64url segments joined by a dot, and a Web Bot Auth signature base consists of quoted component lines and an `@signature-params` line. Repudiating a key at the Trust Authority does not remove it from a Web Bot Auth key directory.
 
 **Encryption.** TSAI v1 defines no JWE or other payload-encryption scheme. HTTPS supplies confidentiality in transit, with cipher-suite selection governed by the applicable TLS version; encryption at rest is an implementation concern outside the protocol.
 
-**Algorithm migration.** Cryptographic agility is provided by a future protocol-version transition, not by accepting dormant alternatives in v1. A replacement algorithm MUST be introduced with a migration timeline and an explicit transition during which implementations can move to the new protocol version.
+**Algorithm migration.** Cryptographic agility is provided by a future protocol-version transition, not by accepting dormant alternatives in v1. The two agent key types of the signature profile are both in use in v1 and are selected by the key type, not negotiated. A replacement algorithm MUST be introduced with a migration timeline and an explicit transition during which implementations can move to the new protocol version.
 
 ---
 
@@ -77,7 +77,7 @@ A network attacker cannot break HTTPS or forge a signature. A compromised agent 
 
 **Issuance (Trust Authority).** Signing keys are held in an HSM, key access is logged, and issuance is recorded for audit (§7.8) without storing credential contents. Contents match the evaluation (§7.4).
 
-**The agent identity and binding keys.** Under ADR 017 the required `sub` is the persistent agent identity; `cnf` is the current proof-of-possession key. An agent MUST protect every registered private key and SHOULD hold it in hardware-backed storage (RFC 9901 §10.2). Distinct keys across contexts limit compromise and key-based linkage, although required `sub` remains globally correlatable. The operator is responsible for registration, rotation, and repudiation through the authenticated management channel. Detailed handling — memory hygiene, file permissions, backup encryption — is in the implementation guide.
+**The agent identity and binding keys.** Under ADR 017 the required `sub` is the persistent agent identity; `cnf` is the current proof-of-possession key. An agent MUST protect every registered private key and SHOULD hold it in hardware-backed storage (RFC 9901 §10.2). Distinct keys across contexts limit compromise and key-based linkage, although required `sub` remains globally correlatable; an agent that uses one Ed25519 key for TSAI and Web Bot Auth accepts that its `kid` equals the Web Bot Auth key identifier (both are the RFC 7638 thumbprint), which links the two, and that one compromise exposes both. The operator is responsible for registration, rotation, and repudiation through the authenticated management channel. Detailed handling — memory hygiene, file permissions, backup encryption — is in the implementation guide.
 
 **Transmission.** Credentials travel over HTTPS with TLS 1.2 or higher. The `TSAI-Credential` value MUST NOT be logged or placed in a URL, and proxies MUST NOT cache requests carrying it.
 
@@ -129,7 +129,7 @@ TSAI does not protect against LLM-specific attacks, poor output quality, an agen
 - **Signal currency.** The 30-minute lifetime bounds the binding and the presentation, not the assertions; a signal's currency is carried by `asof` (§2.5.1), and a Service Provider should read it rather than assume a freshly minted credential carries fresh facts.
 - **Derived-type trust.** A derived `vct`, `aka_vcts`, or `extends` assertion does not authorise its issuer (SD-JWT VC §7.7). A Service Provider accepts a derived TSAI type only from an issuer it trusts and only after validating the integrity-pinned metadata and schema chain to the canonical TSAI type.
 - **Reputation washing.** Agent-level reputation lets an operator register a new agent to shed a poor record; an operator-level reputation signal (`rep` with `scp: operator`, ADR 016) and the identity floor bound this, but do not close it. End-user-level Sybil resistance is deferred (ADR 008).
-- **Agent key compromise.** A stolen registered binding key lets an attacker present existing credentials until they expire. It cannot register a new identity or key without the authenticated operator management channel. The operator repudiates the key and the TA refuses further issuance against it (§7.6); credentials already issued expire within 30 minutes.
+- **Agent key compromise.** A stolen registered binding key lets an attacker present existing credentials until they expire. It cannot register a new identity or key without the authenticated operator management channel. The operator repudiates the key and the TA refuses further issuance against it (§7.6); credentials already issued expire within 30 minutes. A key shared with Web Bot Auth must also be removed from the Web Bot Auth directory.
 - **Operator-session compromise.** An agent host that holds both a binding key and the `operatorAuth` bearer session can request challenges and issuance until that session is revoked. Operators SHOULD keep management credentials outside the agent runtime where practical; Trust Authorities SHOULD scope sessions to the required agent and operations, limit their lifetime, and support immediate revocation (§7.2).
 - **Request substitution without `req`.** Where a presentation does not carry `req`, TSAI binds the presenter to the credential and the audience, not to the action; a Service Provider whose verifying and acting components differ must require `req` (§3.4).
 - **Persistent-agent correlation.** Required global `sub` enables cross-SP correlation. TSAI v1 accepts this cost to support stable agent-level policy and blocking (§5.7).
@@ -139,7 +139,7 @@ TSAI does not protect against LLM-specific attacks, poor output quality, an agen
 
 ## 5.12 Normative Requirements Summary
 
-**Trust Authorities MUST** hold EC/P-256 signing keys in an HSM, use `ES256` for every TSAI signature, verify an agent and match contents to the evaluation before issuing (§7.4), support key repudiation (§7.6), and publish compact-JWS operational reports, HSM attestations, and evaluation criteria (§7.10–§7.11).
+**Trust Authorities MUST** hold EC/P-256 signing keys in an HSM, use `ES256` for every Trust Authority signature, accept only P-256 and Ed25519 agent binding keys, verify an agent and match contents to the evaluation before issuing (§7.4), support key repudiation (§7.6), and publish compact-JWS operational reports, HSM attestations, and evaluation criteria (§7.10–§7.11).
 
 **Agents MUST** protect the `cnf` private key, present only over HTTPS, and present an unexpired credential.
 
@@ -152,5 +152,5 @@ TSAI does not protect against LLM-specific attacks, poor output quality, an agen
 ## References
 
 - draft-ietf-oauth-sd-jwt-vc-19; RFC 9901 (§10.1 correlation, §10.2 key storage)
-- RFC 7519, RFC 7518, RFC 7515, RFC 7638, RFC 8725, RFC 6979, RFC 9530; NIST SP 800-57
-- ADR 007, ADR 014, ADR 016, ADR 017, ADR 018, ADR 019
+- RFC 7519, RFC 7518, RFC 7515, RFC 7638, RFC 8032, RFC 8037, RFC 9864, RFC 8725, RFC 6979, RFC 9530; NIST SP 800-57
+- ADR 007, ADR 014, ADR 016, ADR 017, ADR 018, ADR 019, ADR 021

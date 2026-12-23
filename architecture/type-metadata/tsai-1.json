@@ -4,7 +4,7 @@
   "name": "TSAI Credential",
   "description": "Type Metadata for the canonical TSAI credential. Standard claims metadata is path-based; TSAI signal disclosure and display controls use tsai_signal_metadata because signals are selected by content.",
   "tsai_schema_uri": "https://tsaiprotocol.org/schemas/tsai-credential/1.json",
-  "tsai_schema_uri#integrity": "sha256-EFNBgsVerz/5SrYErX+kgBr/KYn6FkWIkHrr3SBB1MY=",
+  "tsai_schema_uri#integrity": "sha256-G1AB4mw4WSfwrFbqsAetUIrWZHKR7k2SwwaXJkBOG5Y=",
   "claims": [
     {
       "path": [
